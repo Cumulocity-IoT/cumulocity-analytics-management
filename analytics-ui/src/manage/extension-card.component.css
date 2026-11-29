@@ -76,3 +76,20 @@
   border: 0;
   cursor: pointer;
 }
+
+/* List layout: the lines of one column (status badges, suspected cause, date) share a row, wrap
+   when the column is narrow, and sit vertically centered with the other columns. */
+:host-context(.interact-list) .a17t-ext-cell {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+:host-context(.interact-list) .a17t-ext-cell > div {
+  margin: 0 !important;
+}
+
+:host-context(.interact-list) .card-block {
+  padding-top: 0.25rem !important;
+}

@@ -87,7 +87,12 @@
   [placement]="'left'"
   itemClass="navbar-form hidden-xs"
 >
-  <c8y-list-display-switch [listLength]="(extensions$ | async)?.length || 0" />
+  <c8y-list-display-switch
+    class="d-flex a-i-center"
+    [attr.aria-label]="'Display as' | translate"
+    [listLength]="(extensions$ | async)?.length || 0"
+    (onListClassChange)="listClass = $event"
+  />
 </c8y-action-bar-item>
 
 <!-- Content -->
@@ -125,10 +130,38 @@
   <!-- Extensions Grid -->
   @if (status === 'up') {
     @if (extensions$ | async; as extensions) {
-      <div class="card-group">
+      <div
+        class="card-group"
+        [ngClass]="listClass"
+        role="list"
+      >
+        <!-- Column headers, shown by the platform in list layout only. Same classes and padding as
+             the blocks of the extension card, so the columns line up. -->
+        <div
+          class="page-sticky-header hidden-xs"
+          role="presentation"
+        >
+          <div class="d-flex">
+            <div class="card-block card-column-20">
+              <p>{{ 'Name' | translate }}</p>
+            </div>
+            <div class="card-block p-l-0 p-r-0 card-column-20">
+              <p>{{ 'Status' | translate }}</p>
+            </div>
+            <div class="card-block p-l-0 p-r-0 card-column-20">
+              <p>{{ 'Type' | translate }}</p>
+            </div>
+            <div class="card-block p-l-0 p-r-0 card-column-20">
+              <p>{{ 'Last updated' | translate }}</p>
+            </div>
+          </div>
+        </div>
         <!-- Extension Cards -->
         @for (extension of extensions; track trackByExtension($index, extension)) {
-          <div class="col-xs-12 col-sm-4 col-md-3">
+          <div
+            class="col-xs-12 col-sm-4 col-md-3"
+            role="listitem"
+          >
             <a17t-extension-card
               (extensionChanged)="reload()"
               [isBackendServiceAvailable]="isBackendServiceAvailable"

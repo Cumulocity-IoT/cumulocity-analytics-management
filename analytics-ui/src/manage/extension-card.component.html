@@ -21,19 +21,22 @@
     </span>
   </div>
   <div class="card-block p-0 no-min-height card--d-col card-column-20">
-    <div class="text-center m-b-4">
-      <span
-        [class]="extension()['loaded'] === true ? 'label label-success' : 'label label-warning'"
-      >
-        {{ (extension()['loaded'] === true ? 'Loaded' : 'Not loaded') | translate }}
-      </span>
-    </div>
-    <div class="text-center m-b-4">
-      <span
-        [class]="extension()['build_information'] ? 'label label-primary' : 'label label-default'"
-      >
-        {{ 'Build type: ' + getBuildType() | translate }}
-      </span>
+    <!-- One child per column: in list layout the block is a flex row, so the lines are grouped -->
+    <div class="a17t-ext-cell">
+      <div class="text-center m-b-4">
+        <span
+          [class]="extension()['loaded'] === true ? 'label label-success' : 'label label-warning'"
+        >
+          {{ (extension()['loaded'] === true ? 'Loaded' : 'Not loaded') | translate }}
+        </span>
+      </div>
+      <div class="text-center m-b-4">
+        <span
+          [class]="extension()['build_information'] ? 'label label-primary' : 'label label-default'"
+        >
+          {{ 'Build type: ' + getBuildType() | translate }}
+        </span>
+      </div>
     </div>
   </div>
   <div class="card-block p-0 no-min-height card--d-col card-column-20">
@@ -53,28 +56,30 @@
     }
   </div>
   <div class="card-block p-0 no-min-height card--d-col card-column-20">
-    @if (extension()['suspectedCause']) {
+    <div class="a17t-ext-cell">
+      @if (extension()['suspectedCause']) {
+        <div class="text-center m-b-8">
+          <span
+            class="label label-danger"
+            title="{{ 'Last updated extension, the usual cause of safe mode' | translate }}"
+          >
+            {{ 'Suspected cause' | translate }}
+          </span>
+          <button
+            class="label label-danger suspect-delete m-l-4"
+            (click)="delete()"
+          >
+            <i
+              c8yIcon="trash"
+              class="m-r-4"
+            ></i
+            >{{ 'Delete' | translate }}
+          </button>
+        </div>
+      }
       <div class="text-center m-b-8">
-        <span
-          class="label label-danger"
-          title="{{ 'Last updated extension, the usual cause of safe mode' | translate }}"
-        >
-          {{ 'Suspected cause' | translate }}
-        </span>
-        <button
-          class="label label-danger suspect-delete m-l-4"
-          (click)="delete()"
-        >
-          <i
-            c8yIcon="trash"
-            class="m-r-4"
-          ></i
-          >{{ 'Delete' | translate }}
-        </button>
+        <span>{{ extension()['lastUpdated'] | c8yDate: 'medium' }}</span>
       </div>
-    }
-    <div class="text-center m-b-8">
-      <span>{{ extension()['lastUpdated'] | c8yDate: 'medium' }}</span>
     </div>
   </div>
 

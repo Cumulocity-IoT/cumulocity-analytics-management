@@ -52,6 +52,8 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
 
   // Template bindings
   isBackendServiceAvailable = false;
+  /** Layout class chosen in the display switch (`interact-grid` or `interact-list`). */
+  listClass = '';
 
   // Private subjects
   private readonly reload$ = new BehaviorSubject<boolean>(false);
