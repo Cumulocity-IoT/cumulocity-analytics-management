@@ -273,6 +273,17 @@ describe('CepStatusService', () => {
       expect(restart.showCepUnavailableWarning).toHaveBeenCalled();
     });
 
+    it('warns "engine unavailable" (not "not deployed") on a 502 from the CEP fallback', async () => {
+      const service = await create();
+      service.clearCache();
+      restart.showBackendNotDeployedWarning.calls.reset();
+      restart.showCepUnavailableWarning.calls.reset();
+      routes[STATUS_URL] = () => ok({}, 502);
+      expect(await service.getCepOperationObjectId()).toBeUndefined();
+      expect(restart.showCepUnavailableWarning).toHaveBeenCalled();
+      expect(restart.showBackendNotDeployedWarning).not.toHaveBeenCalled();
+    });
+
     it('does not cache failures: a later call retries', async () => {
       inventory.listQuery.and.resolveTo({ data: [] } as never);
       const service = await create();

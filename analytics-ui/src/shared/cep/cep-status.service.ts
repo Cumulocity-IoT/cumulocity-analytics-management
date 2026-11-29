@@ -15,7 +15,7 @@ import {
   CEP_PATH_STATUS,
   CepStatusObject
 } from '../model/analytics.model';
-import { CepError, fetchCepJSON } from './cep-error';
+import { CepError, fetchCepJSON, isTransientGatewayError } from './cep-error';
 import { CepRestartService } from './cep-restart.service';
 
 /**
@@ -193,7 +193,9 @@ export class CepStatusService implements OnDestroy {
         // Don't cache failures — clear so a later call can retry
         this.cachedCepOperationObjectId = null;
         const isBackendAvailable = await this.isBackendServiceAvailable();
-        if (isBackendAvailable) {
+        // A 502/503/504 means the CEP engine itself is unreachable or still
+        // starting, not that the backend microservice is missing.
+        if (isBackendAvailable || isTransientGatewayError(error)) {
           this.cepRestartService.showCepUnavailableWarning();
         } else {
           this.cepRestartService.showBackendNotDeployedWarning();
