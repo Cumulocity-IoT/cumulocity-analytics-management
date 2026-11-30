@@ -1,6 +1,8 @@
 """The component is deployed: microservice subscribed and running, UI plugin installed."""
 
-from conftest import PLUGIN_CONTEXT_PATH, SERVICE
+import json
+
+from conftest import PLUGIN_CONTEXT_PATH, PLUGIN_NAME, SERVICE
 
 
 def test_microservice_is_available(tenant):
@@ -17,7 +19,15 @@ def test_microservice_answers_through_the_platform(tenant):
 
 
 def test_ui_plugin_is_installed(tenant):
-    response = tenant.get("/application/applications", params={"pageSize": 2000, "type": "HOSTED"})
+    # A plugin package is an application of the tenant. Match on the context path, key or name, whatever the type.
+    response = tenant.get("/application/applications", params={"pageSize": 2000})
     assert response.status_code == 200, response.text
-    paths = [a.get("contextPath") for a in response.json().get("applications", [])]
-    assert PLUGIN_CONTEXT_PATH in paths, "UI plugin is not on the tenant"
+    apps = response.json().get("applications", [])
+    found = [
+        a for a in apps
+        if PLUGIN_CONTEXT_PATH in (a.get("contextPath"), (a.get("manifest") or {}).get("contextPath"))
+        or a.get("key") == f"{PLUGIN_CONTEXT_PATH}-key"
+        or a.get("name") == PLUGIN_NAME
+    ]
+    similar = [a.get("contextPath") for a in apps if "analytics" in json.dumps(a).lower()]
+    assert found, f"UI plugin is not on the tenant. Applications mentioning 'analytics': {similar}"

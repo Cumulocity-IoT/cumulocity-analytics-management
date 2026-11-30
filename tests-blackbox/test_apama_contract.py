@@ -19,6 +19,8 @@ def test_extension_names(tenant):
     # Source: apama-in-c8y DiagnosticsExtensionsController. The UI uses this endpoint directly
     # (extension-enrichment.service.ts). Needs the Apama diagnostics role and the bootstrap tenant.
     response = tenant.get("/service/cep/diagnostics/extensionNames")
+    if response.status_code == 403:
+        pytest.skip("403: the user lacks the Apama diagnostics role, or this is not the bootstrap tenant")
     assert response.status_code == 200, response.text
     assert response.headers["Content-Type"].startswith("application/json")
     body = response.json()

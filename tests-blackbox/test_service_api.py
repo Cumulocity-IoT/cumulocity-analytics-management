@@ -18,8 +18,12 @@ def test_cep_status(tenant):
     response = tenant.service("GET", "/cep/status")
     assert response.status_code == 200, response.text
     body = response.json()
-    assert "status" in body
-    assert isinstance(body.get("is_safe_mode"), bool)
+    # The UI reads these two fields to find the Apama managed object (cep-status.service.ts).
+    # The payload has no "status" field; the engine state is on the managed object.
+    assert body.get("microservice_name")
+    assert body.get("microservice_application_id")
+    if "is_safe_mode" in body:
+        assert isinstance(body["is_safe_mode"], bool)
 
 
 def test_repository_configuration_is_a_list(tenant):

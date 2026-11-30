@@ -17,6 +17,7 @@ import requests
 
 SERVICE = "analytics-ext-service"
 PLUGIN_CONTEXT_PATH = "c8y-pkg-analytics-extension"
+PLUGIN_NAME = "Analytics Builder Management"
 DEFAULT_REPO_URL = (
     "https://github.com/Cumulocity-IoT/cumulocity-analytics-management/tree/main/repository/blocks"
 )
