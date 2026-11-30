@@ -133,6 +133,8 @@ The microservice calls Cumulocity as its own service user. The manifest `analyti
 
 ## Installation
 
+**Requirement:** the tenant needs its own (per-tenant) Streaming Analytics engine. Extensions cannot be deployed on a shared multi-tenant Apama, so the solution does not work there.
+
 The solution consists of two parts:
 * **Backend microservice** `analytics-ext-service` (optional, but required to build custom extensions). Download `analytics-ext-service.zip` from the [releases](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases) and subscribe it as described in the [Cumulocity documentation](https://cumulocity.com/docs/standard-tenant/ecosystem/#managing-microservices).
 * **Web plugin**, available as a community plugin and installed in Administration > Extensions > Analytics Extensions:
