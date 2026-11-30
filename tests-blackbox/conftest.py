@@ -3,7 +3,7 @@
 Configuration (environment variables):
   BLACKBOX_BASEURL   tenant URL, for example https://mytenant.example.com   (required)
   BLACKBOX_TENANT    tenant id (required)
-  BLACKBOX_USER      user with ROLE_ANALYTICS_MANAGEMENT_ADMIN and ROLE_CEP_MANAGEMENT_ADMIN (required)
+  BLACKBOX_USER      user with ROLE_ANALYTICS_MANAGEMENT_ADMIN and ROLE_CEP_MANAGEMENT_ADMIN and ROLE_CEP_MANAGEMENT_READ (required)
   BLACKBOX_PASSWORD  its password (required)
   BLACKBOX_REPO_URL  GitHub tree URL with .mon files for the build test
                      (default: the sample blocks of this repository)
