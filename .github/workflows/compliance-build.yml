@@ -89,7 +89,7 @@ jobs:
         run: ./build.sh "${{ steps.decide-version.outputs.build_version }}"
 
       - name: SBOM for the image (OS packages, Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.33.1
         with:
           image-ref: analytics-ext-service
           format: cyclonedx
