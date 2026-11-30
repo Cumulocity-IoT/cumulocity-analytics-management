@@ -15,12 +15,16 @@ The tenant needs a per-tenant Apama (the `cep` microservice), the component depl
 
 ```sh
 pip install -r requirements.txt
-export C8Y_BASEURL=https://<tenant-url> C8Y_TENANT=<tenant-id> C8Y_USER=<user> C8Y_PASSWORD=<password>
+export BLACKBOX_BASEURL=https://<tenant-url> BLACKBOX_TENANT=<tenant-id> BLACKBOX_USER=<user> BLACKBOX_PASSWORD=<password>
 pytest                        # everything
 pytest -m "not mutating"      # read-only
 pytest -m apama_contract      # only the Apama API checks (apama PostMerge environment)
 pytest -m "not network"       # when the microservice cannot reach GitHub
 ```
+
+The variables are named `BLACKBOX_*` on purpose: go-c8y-cli reads `C8Y_USER`, `C8Y_PASSWORD` and `C8Y_TENANT` too, so exporting those for the tests breaks the `c8y` command in the same shell.
+
+The contract test for `extensionNames` is skipped (HTTP 403) unless the user has the Apama diagnostics role and the tenant is the bootstrap tenant of Apama.
 
 The lifecycle tests add a temporary repository entry and restore the previous configuration afterwards. Extensions
 they upload are deleted, also when an assertion fails.

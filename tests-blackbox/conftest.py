@@ -1,10 +1,10 @@
 """Black-box tests for the deployed component: they only use HTTP against a Cumulocity tenant.
 
 Configuration (environment variables):
-  C8Y_BASEURL   tenant URL, for example https://mytenant.example.com   (required)
-  C8Y_TENANT    tenant id (required)
-  C8Y_USER      user with ROLE_ANALYTICS_MANAGEMENT_ADMIN and ROLE_CEP_MANAGEMENT_ADMIN (required)
-  C8Y_PASSWORD  its password (required)
+  BLACKBOX_BASEURL   tenant URL, for example https://mytenant.example.com   (required)
+  BLACKBOX_TENANT    tenant id (required)
+  BLACKBOX_USER      user with ROLE_ANALYTICS_MANAGEMENT_ADMIN and ROLE_CEP_MANAGEMENT_ADMIN (required)
+  BLACKBOX_PASSWORD  its password (required)
   BLACKBOX_REPO_URL  GitHub tree URL with .mon files for the build test
                      (default: the sample blocks of this repository)
 """
@@ -50,11 +50,11 @@ class Tenant:
 
 @pytest.fixture(scope="session")
 def tenant():
-    missing = [v for v in ("C8Y_BASEURL", "C8Y_TENANT", "C8Y_USER", "C8Y_PASSWORD") if not os.environ.get(v)]
+    missing = [v for v in ("BLACKBOX_BASEURL", "BLACKBOX_TENANT", "BLACKBOX_USER", "BLACKBOX_PASSWORD") if not os.environ.get(v)]
     if missing:
         pytest.exit(f"Missing environment variables: {', '.join(missing)}", returncode=2)
     return Tenant(
-        os.environ["C8Y_BASEURL"], os.environ["C8Y_TENANT"], os.environ["C8Y_USER"], os.environ["C8Y_PASSWORD"]
+        os.environ["BLACKBOX_BASEURL"], os.environ["BLACKBOX_TENANT"], os.environ["BLACKBOX_USER"], os.environ["BLACKBOX_PASSWORD"]
     )
 
 
