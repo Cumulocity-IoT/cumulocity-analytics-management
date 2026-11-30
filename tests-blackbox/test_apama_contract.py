@@ -16,7 +16,15 @@ def test_apama_ctrl_status(tenant):
 
 
 def test_extension_names(tenant):
+    # Source: apama-in-c8y DiagnosticsExtensionsController. The UI uses this endpoint directly
+    # (extension-enrichment.service.ts). Needs the Apama diagnostics role and the bootstrap tenant.
     response = tenant.get("/service/cep/diagnostics/extensionNames")
     assert response.status_code == 200, response.text
+    assert response.headers["Content-Type"].startswith("application/json")
     body = response.json()
-    assert isinstance(body, (list, dict))
+    # { "<extension>.zip": {"contents": ["files/Block.mon", ...]} | {"error": "..."} }
+    assert isinstance(body, dict)
+    for name, entry in body.items():
+        assert name.endswith(".zip")
+        assert isinstance(entry, dict)
+        assert isinstance(entry.get("contents", []), list)
