@@ -1,6 +1,6 @@
 # CI pipeline integration: requirements and findings
 
-**Status: planned. Checked against the repository on 2026-10-29.** None of the three phases has started: the repository has no compliance workflow, no SBOM generation, no Helm chart, and no build descriptor. The statements about external repositories (`c8y-component-base`, the UI team's `compliance.yml`, `microservice-deployer`, the CICD guides) come from the earlier research and were not checked again.
+**Status: Phase 1 drafted, not yet validated (updated 2026-11-30).** The compliance workflows exist but have not run. Helm chart, build descriptor and release delivery are not started. The CICD team answered the open questions (see "Decisions"). The statements about external repositories (`c8y-component-base`, `microservice-deployer`, the CICD guides) come from earlier research and were not checked again.
 
 ## Goal
 
@@ -20,14 +20,16 @@ The work follows this order:
 References:
 
 - General instructions and reusable actions for all components: [c8y-component-base](https://github.com/Cumulocity-IoT/c8y-component-base)
-- Compliance example from the UI team: [compliance.yml](https://github.com/Cumulocity-IoT/cumulocity-ui/blob/develop/.github/workflows/compliance.yml)
+- Compliance template (use this one): [c8y-compliance-actions-testing](https://github.com/Cumulocity-IoT/c8y-compliance-actions-testing)
+- Compliance example from the UI team (earlier reference, superseded): [compliance.yml](https://github.com/Cumulocity-IoT/cumulocity-ui/blob/develop/.github/workflows/compliance.yml)
 
 ## Current state of this repo
 
 - `.github/workflows/build-release.yml`: runs on `v*` tags and on manual dispatch. The UI job syncs `package.json` with the tag, then runs lint, unit tests, and the build (Node.js 22). The service job runs the `pytest` tests (Python 3.12) and `analytics-service/build.sh`. A release job attaches `c8y-pkg-analytics-extension-<version>.zip` and `analytics-ext-service.zip` to the GitHub release; tags with a suffix, such as `v2.8.0-rc.1`, become pre-releases. Tags are created by hand.
 - `.github/workflows/check-push.yml`: runs on pushes to `main` and on pull requests. It checks spelling (`typos`), runs UI lint, naming rules, and tests, and runs the service tests.
-- `analytics-service/Dockerfile`: starts from `public.ecr.aws/apama/apama-builder`, pinned by digest, installs Python packages pinned in `requirements.txt`, and runs as the unprivileged `apama` user.
-- Missing: compliance workflow, SBOM generation, Helm chart (`helm/` does not exist), build descriptor.
+- `analytics-service/Dockerfile`: starts from `public.ecr.aws/apama/apama-builder`, `apama-builder:latest` (Cloud/CD; maintenance lines use `<apama_major>-lts`), installs Python packages pinned in `requirements.txt`, and runs as the unprivileged `apama` user.
+- `.github/workflows/compliance-build.yml`, `premerge-pr.yml`, `postmerge-release.yml`: drafted from the compliance template, not yet run.
+- Missing: Helm chart (`helm/` does not exist), build descriptor, staging-resources upload.
 
 ## Findings from the referenced repos
 
@@ -44,7 +46,7 @@ Steps, using `Cumulocity-IoT/c8y-component-base/.github/actions/compliance/<acti
 5. `third-party-release-sbom`: publishes the build.
    - `dry-run` is true on PRs.
    - `publish-cloud-release` is true only for Cloud/CD releases.
-   - `idata-version: 0~Cloud` is for Cloud/CD releases only.
+   - `idata-version` is a legacy input; dropped (see Decisions).
 6. Create a `LICENSE` file from the third-party licenses URL text and upload it as an artifact.
 7. Repackage the app zips (and repository-connect zips) with `LICENSE`, `SBOM.json` and the third-party licenses file, then re-upload them.
 
@@ -96,66 +98,47 @@ Test stages:
 - One download source per run.
 - Since v6, the plugin name comes from `cumulocity.json`, not the file name.
 
+## Decisions (CICD team answers, 2026-11-30)
+
+| # | Topic | Decision |
+|---|-------|----------|
+| 1 | Components | One combined component (UI plugin and microservice), new and separate from the apama component. |
+| 2 | Versioning | Plain semver that increases with each release. No GA scheme. The version and the component name must match the build descriptor. Builds get `-PR-<n>` or `-SNAPSHOT-<sha>` suffixes as build id. `idata-version` is dropped. |
+| 2 | Compliance | Template: `c8y-compliance-actions-testing`. Pre-merge: build with `third-party-upload` (CycloneDX for npm, pip and the image), then `third-party-licensing-check` as a required PR status. Release: licensing check, then `third-party-release-sbom` with `publish-cloud-release: true` and `dry-run: true` until validated. Add the license file to both zips and the license URL text to the chart `LICENSE`. This replaces the custom license scripts. |
+| 3 | Delivery | Streaming Analytics model: microservice zip to `staging-resources/sag/<component>/<version>/kubernetes-images/`, UI plugin zip to `.../webapps/`. A Helm chart on Harbor runs the `microservice-deployer` image as a post-install Job (`MICROSERVICE_URLS_STRING`, `UI_PLUGINS_URLS_STRING`, `UI_PLUGINS_AVAILABILITY`). The release updates the build descriptor. Reference: `apama-in-c8y/helm-charts` and `src/helm-charts.xpybuild.py`. |
+| 4 | Org secrets, variables, runners | Standard org settings are sufficient. |
+| 5 | Base image | Include image OS packages (Trivy CycloneDX SBOM via `third-party-upload`). Use `apama-builder:latest` for CD and `apama-builder:<apama_major>-lts` for maintenance lines. No digest pin. |
+| 6 | Chart location | `helm/` in this repository. |
+| 7 | PostMerge and Staging tests | The CICD team creates a PostMerge environment during onboarding. Request that Apama is provisioned there. The setup subscribes a per-tenant Apama to the test tenant. |
+| 8 | CICD contact | **Not done.** No ticket exists. Open a CICD ticket (template: CICD-4456). CICD then assists with the build descriptor review, Harbor credentials, the `staging-resources` folder, SSH user setup and the `PostMerge-<component>-Ready` branch. |
+
+Additional requirements:
+
+- Multi-tenant Apama: on a shared multi-tenant Apama the app stays disabled and shows instructions to switch to a per-tenant Apama.
+- Security: keep lock files for npm and pip, enable Dependabot (configured in `.github/dependabot.yml`) and code scanning. The licensing check fills GitHub's dependency graph.
+- API contract: when PostMerge tests work, run the same tests in the apama PostMerge environment to catch Apama API regressions (including `/diagnostics/extensionNames`) before release.
+
 ## Plan
 
-### Phase 1: Compliance
+### Phase 1: Compliance (drafted)
 
-1. Generate a CycloneDX SBOM for the UI (npm, `package-lock.json`) and for the microservice (pip, `requirements.txt`). Upload them as `sbom-<version>-*` artifacts. Add both steps to `build-release.yml`.
-2. Add `compliance.yml`, modelled on the UI team's workflow, with `component-name` set for this solution.
-3. Repackage the plugin zip and the microservice zip with `LICENSE`, `SBOM.json` and the third-party licenses file.
-4. Verify org secrets, variables and runner access. Test with `dry-run`, then enable it.
+1. Done (draft): `compliance-build.yml` decides the version, builds the image, creates CycloneDX SBOMs (npm, pip, Trivy image) and uploads them.
+2. Done (draft): `premerge-pr.yml` runs the licensing check. Open: make `compliance_check` a required status on `main`.
+3. Done (draft): `postmerge-release.yml` runs the check and `third-party-release-sbom` (`dry-run: true`), then adds the license file to both release zips and writes the chart `LICENSE`.
+4. Open: run on a PR, fix findings, confirm the component name, set `dry-run: false`.
+5. Open: remove the custom `generate-third-party-licenses.sh` and `THIRD-PARTY-LICENSES.md` handling in `build-release.yml` once the release SBOM works.
+6. Open: enable code scanning.
 
 ### Phase 2: Helm chart
 
-1. Start from the `chart/` directory of `microservice-deployer`.
-2. Configure the chart to deploy the microservice zip and the UI plugin zip (tags, install to apps).
-3. Publish the chart and images to Harbor.
+1. Start from `apama-in-c8y/helm-charts` and `microservice-deployer/chart`, in `helm/`.
+2. The chart runs the deployer as a post-install Job, with the zip URLs in `MICROSERVICE_URLS_STRING`, `UI_PLUGINS_URLS_STRING` and `UI_PLUGINS_AVAILABILITY`.
+3. Publish the chart to Harbor.
 
 ### Phase 3: Pipeline onboarding
 
-1. Write the build descriptor and review it with the CICD team.
-2. Request Harbor access, `staging-resources` and SSH access (CD Jira).
-3. Create the PostMerge `Ready` branch with branch protection.
-4. Extend the release workflow: publish artifacts, images and chart, and update the build descriptor.
-5. Add PostMerge and Staging test jobs.
-
-## Open questions
-
-1. One component or two? One compliance run and one chart for both?
-2. Which GA version? Does `{GA}.{minor}.{patch}` replace the current semver tags (the latest is `v2.8.2`, and `package.json` is at `3.0.0`)?
-3. Is the delivery target Kubernetes-hosted Cumulocity (staging-resources zips plus Helm), or only the deployer chart?
-4. Is this repo the one to onboard? Are the org secrets, variables and custom runners available to it?
-5. Is compliance needed for the Docker base image OS packages? Which base image does the Dockerfile use?
-6. Where should the chart live: this repo (`helm/`) or a separate repo? Is a rollback (`--revert`) path needed?
-7. Are there black-box functional or e2e tests for PostMerge and Staging?
-8. Has the CICD team been contacted, and is there a CD Jira ticket?
-
-## Answers (interactive Q&A)
-
-| # | Question | Answer |
-|---|----------|--------|
-| 1 | One component or two? | One component: one compliance run, one chart, one build descriptor |
-| 2 | Versioning | SAG `{GA}.{minor}.{patch}`. Release type is Cloud/CD (`0~Cloud`), so no fixed GA branch. Confirm the version prefix and the branch naming with the CICD team. |
-| 3 | Delivery target | Not sure. Clarify with the CICD team; plan for both zips and the chart. |
-| 4 | Org access and CICD contact | Both done |
-| 5 | Base image OS packages in compliance | Yes. Include the microservice Docker image (`alpine-packages-from-docker-image`, or the equivalent for the actual base image). |
-| 6 | Chart location | This repo, in `helm/` |
-| 7 | Functional/e2e tests | None. Black-box tests for PostMerge and Staging must be created. |
-| 8 | CICD team contacted | Yes |
-
-Consequences:
-
-- `publish-cloud-release: true` and `idata-version: 0~Cloud` apply in the compliance workflow.
-- The compliance workflow needs an extra SBOM step for the Docker image packages.
-- The Helm chart goes in `helm/`.
-- Test authoring is a separate work item and the largest unknown.
-
-## Still open
-
-- Delivery target (K8s-hosted with staging-resources zips plus Helm, or the deployer chart only).
-- Exact version prefix for Cloud/CD.
-- The matching compliance option for the base image. The base image is `public.ecr.aws/apama/apama-builder`, pinned by digest. It installs `git` and `libcap` with `dnf`, `yum`, `apt-get`, or `apk`, whichever the image provides. Confirm which package manager the image uses before choosing between `alpine-packages-from-docker-image` and an equivalent action.
-
-## Suggested first step
-
-Build the SBOM and compliance workflow (Phase 1). No open question blocks it.
+1. Open the CICD ticket now (it has the longest lead time). Ask for the build descriptor review, Harbor credentials, the `staging-resources` folder, SSH user setup, the `PostMerge-<component>-Ready` branch, and a PostMerge environment with Apama.
+2. Write the build descriptor with the CICD team.
+3. Extend the release workflow: upload both zips, publish the chart, update the build descriptor.
+4. Add PostMerge and Staging test jobs. Tests must be written (none exist); this is the largest unknown. Run the same tests in the apama PostMerge environment.
+5. Implement the multi-tenant Apama behavior (separate work item).

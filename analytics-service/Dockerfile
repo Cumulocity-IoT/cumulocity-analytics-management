@@ -1,6 +1,6 @@
-# Use the base image, pinned by digest so builds are reproducible. To update,
-# pull :latest, test, and replace the digest.
-FROM public.ecr.aws/apama/apama-builder:latest@sha256:bc0f9a9be248154318531cff99ecd0c75d38b3b07be820d8a1d3bfbd38fb9b61
+# Base image. Cloud/CD builds use :latest. Maintenance lines must use the
+# matching LTS tag instead, for example apama-builder:<apama_major>-lts.
+FROM public.ecr.aws/apama/apama-builder:latest
 
 # Set the working directory
 WORKDIR /apama_work

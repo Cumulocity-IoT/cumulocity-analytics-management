@@ -1,0 +1,43 @@
+# Checks third-party licensing on every pull request, so main stays releasable.
+# Make the "compliance_check" job a required status check in the branch protection of main.
+
+name: Pre-merge compliance
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: premerge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/compliance-build.yml
+    secrets: inherit
+
+  compliance_check:
+    needs: [build]
+    runs-on:
+      - runs-on=${{ github.run_id }}
+      - runner=default
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: Cumulocity-IoT/c8y-component-base/.github/actions/compliance/third-party-compliance-setup@compliance-v3
+        with:
+          component-name: analytics-management # must match the build descriptor
+          build-id: ${{ needs.build.outputs.build_id }}
+          tpsafe-config: ${{ vars.C8Y_TPSAFE_CONFIG }}
+          tpsafe-api-key: ${{ secrets.C8Y_TPSAFE_API_KEY }}
+          tpsafe-rules-app-private-key: ${{ secrets.C8Y_TPSAFE_RULES_APP_PRIVATE_KEY }}
+
+      - uses: Cumulocity-IoT/c8y-component-base/.github/actions/compliance/third-party-licensing-check@compliance-v3
