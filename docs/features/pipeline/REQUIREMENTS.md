@@ -114,7 +114,7 @@ Test stages:
 
 Additional requirements:
 
-- Multi-tenant Apama: on a shared multi-tenant Apama the app stays disabled and shows instructions to switch to a per-tenant Apama.
+- Multi-tenant Apama: not supported, and no app change is planned. Extensions cannot be deployed on a shared multi-tenant Apama, so the solution only works with a per-tenant (single-tenant) Apama. The CICD team's suggestion to disable the app with instructions on a shared Apama was dropped (decision 2026-11-30). Document the limit in the README and the release notes instead.
 - Security: keep lock files for npm and pip, enable Dependabot (configured in `.github/dependabot.yml`) and code scanning. The licensing check fills GitHub's dependency graph.
 - API contract: when PostMerge tests work, run the same tests in the apama PostMerge environment to catch Apama API regressions (including `/diagnostics/extensionNames`) before release.
 
@@ -142,4 +142,4 @@ Additional requirements:
 2. Write the build descriptor with the CICD team.
 3. Extend the release workflow: upload both zips, publish the chart, update the build descriptor.
 4. Add PostMerge and Staging test jobs. Done: black-box tests in `tests-blackbox/` (17 tests) pass against a dev tenant with a per-tenant Apama (2026-11-30). The `extensionNames` contract test needs `ROLE_CEP_MANAGEMENT_READ`. Draft: `postmerge-test.yml` runs them against a tenant given by secrets. Open: tenant creation, per-tenant Apama subscription and chart deployment in the PostMerge environment, and a run in the apama PostMerge environment (`-m apama_contract`).
-5. Implement the multi-tenant Apama behavior (separate work item).
+5. Document that the solution needs a per-tenant Apama (README, release notes). No code change.
