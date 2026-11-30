@@ -129,11 +129,12 @@ Additional requirements:
 5. Open: remove the custom `generate-third-party-licenses.sh` and `THIRD-PARTY-LICENSES.md` handling in `build-release.yml` once the release SBOM works.
 6. Open: enable code scanning.
 
-### Phase 2: Helm chart
+### Phase 2: Helm chart (drafted)
 
-1. Start from `apama-in-c8y/helm-charts` and `microservice-deployer/chart`, in `helm/`.
-2. The chart runs the deployer as a post-install Job, with the zip URLs in `MICROSERVICE_URLS_STRING`, `UI_PLUGINS_URLS_STRING` and `UI_PLUGINS_AVAILABILITY`.
-3. Publish the chart to Harbor.
+1. Done (draft): `helm/` holds a lean chart based on `apama-in-c8y/helm-charts`. A post-install Job runs the deployer, with `MICROSERVICE_URLS_STRING` and `UI_PLUGINS_URLS_STRING` derived from the chart's app version and `UI_PLUGINS_AVAILABILITY: SHARED`. It was not linted or rendered, because `helm` is not installed on the dev machine.
+2. Open: `helm lint` and `helm template`; check the deployer image name and tag (`tools/microservice-deployer:6.1.57`) with the CICD team.
+3. Open: decide whether to add the pre-install version check, `helm test` and manifest overrides from the reference chart.
+4. Open: package the chart (`helm package --version <v> --app-version <v>`) and publish it to Harbor in the release job (phase 3, needs credentials).
 
 ### Phase 3: Pipeline onboarding
 
