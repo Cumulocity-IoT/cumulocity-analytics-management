@@ -141,5 +141,5 @@ Additional requirements:
 1. Open the CICD ticket now (it has the longest lead time). Ask for the build descriptor review, Harbor credentials, the `staging-resources` folder, SSH user setup, the `PostMerge-<component>-Ready` branch, and a PostMerge environment with Apama.
 2. Write the build descriptor with the CICD team.
 3. Extend the release workflow: upload both zips, publish the chart, update the build descriptor.
-4. Add PostMerge and Staging test jobs. Tests must be written (none exist); this is the largest unknown. Run the same tests in the apama PostMerge environment.
+4. Add PostMerge and Staging test jobs. Done (draft): black-box tests in `tests-blackbox/` (17 tests: platform, service API, extension lifecycle, Apama contract). They have not run against a tenant yet. Open: wire them into the PostMerge job (tenant creation, per-tenant Apama subscription, deploying the chart), and run the `apama_contract` tests in the apama PostMerge environment.
 5. Implement the multi-tenant Apama behavior (separate work item).
