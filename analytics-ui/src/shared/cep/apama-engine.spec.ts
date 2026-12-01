@@ -1,27 +1,26 @@
 import { isSharedApama } from './apama-engine';
 
 describe('isSharedApama', () => {
-  it('detects the shared multi-tenant engines', () => {
-    expect(isSharedApama({ microservice_name: 'apama-ctrl-mt' })).toBeTrue();
-    expect(isSharedApama({ microservice_name: 'apama-ctrl-smartrulesmt' })).toBeTrue();
+  it('goes by the isolation of the microservice', () => {
+    expect(isSharedApama('MULTI_TENANT')).toBeTrue();
+    expect(isSharedApama('multi_tenant')).toBeTrue();
+    expect(isSharedApama('PER_TENANT')).toBeFalse();
   });
 
-  it('treats per-tenant engines as not shared', () => {
-    for (const name of [
-      'apama-ctrl-250mc-1g',
-      'apama-ctrl-1c-4g',
-      'apama-ctrl-2c-8g',
-      'apama-ctrl-4c-16g',
-      'apama-ctrl-starter',
-      'apama-ctrl-smartrules'
-    ]) {
-      expect(isSharedApama({ microservice_name: name })).withContext(name).toBeFalse();
-    }
+  it('prefers the isolation over the name', () => {
+    expect(isSharedApama('MULTI_TENANT', { microservice_name: 'apama-ctrl-1c-4g' })).toBeTrue();
+    expect(isSharedApama('PER_TENANT', { microservice_name: 'apama-ctrl-mt' })).toBeFalse();
   });
 
-  it('does not show the hint when the name is unknown', () => {
+  it('falls back to the name when the isolation is unknown', () => {
+    expect(isSharedApama(undefined, { microservice_name: 'apama-ctrl-mt' })).toBeTrue();
+    expect(isSharedApama(undefined, { microservice_name: 'apama-ctrl-smartrulesmt' })).toBeTrue();
+    expect(isSharedApama(undefined, { microservice_name: 'apama-ctrl-1c-4g' })).toBeFalse();
+  });
+
+  it('does not show the hint when nothing is known', () => {
     expect(isSharedApama(undefined)).toBeFalse();
-    expect(isSharedApama(null)).toBeFalse();
-    expect(isSharedApama({})).toBeFalse();
+    expect(isSharedApama(undefined, null)).toBeFalse();
+    expect(isSharedApama(undefined, {})).toBeFalse();
   });
 });

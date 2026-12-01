@@ -160,6 +160,10 @@ export class AnalyticsService {
     return this.cepStatusService.getCepStatus();
   }
 
+  async isSharedApamaEngine(): Promise<boolean> {
+    return this.cepStatusService.isSharedApamaEngine();
+  }
+
   getCepOperationObjectStream$(): Observable<IManagedObject> {
     return this.cepStatusService.getCepOperationObjectStream$();
   }

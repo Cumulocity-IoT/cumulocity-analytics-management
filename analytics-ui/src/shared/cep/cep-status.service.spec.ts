@@ -65,7 +65,7 @@ describe('CepStatusService', () => {
     inventory = jasmine.createSpyObj('InventoryService', ['detail', 'listQuery']);
     inventory.listQuery.and.resolveTo({ data: [{ id: 'ctrl-1' }] } as never);
     inventory.detail.and.resolveTo({ data: mo('ctrl-1', 'UP') } as never);
-    applications = jasmine.createSpyObj('ApplicationService', ['isAvailable']);
+    applications = jasmine.createSpyObj('ApplicationService', ['isAvailable', 'detail']);
     applications.isAvailable.and.resolveTo({ data: false } as never); // backend not subscribed by default
     restart = jasmine.createSpyObj('CepRestartService', [
       'beginRestart',
@@ -190,6 +190,33 @@ describe('CepStatusService', () => {
       applications.isAvailable.and.resolveTo({ data: true } as never);
       expect(await service.isBackendServiceDeployed()).toBeFalse(); // still cached
       expect(await service.recheckBackendServiceDeployed()).toBeTrue();
+    });
+  });
+
+  describe('isSharedApamaEngine', () => {
+    it('is true when the engine microservice has MULTI_TENANT isolation, whatever its name', async () => {
+      applications.detail.and.resolveTo({
+        data: { manifest: { isolation: 'MULTI_TENANT' } }
+      } as never);
+      const service = await create();
+      expect(await service.isSharedApamaEngine()).toBeTrue();
+      expect(applications.detail).toHaveBeenCalledWith('7');
+    });
+
+    it('is false for PER_TENANT isolation', async () => {
+      applications.detail.and.resolveTo({
+        data: { manifest: { isolation: 'PER_TENANT' } }
+      } as never);
+      const service = await create();
+      expect(await service.isSharedApamaEngine()).toBeFalse();
+    });
+
+    it('falls back to the name when the application cannot be read', async () => {
+      applications.detail.and.rejectWith(new Error('403'));
+      routes[STATUS_URL] = () =>
+        ok({ microservice_name: 'apama-ctrl-mt', microservice_application_id: '7' });
+      const service = await create();
+      expect(await service.isSharedApamaEngine()).toBeTrue();
     });
   });
 

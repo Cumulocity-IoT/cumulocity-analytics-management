@@ -27,7 +27,7 @@ import {
   takeUntil,
   tap
 } from 'rxjs/operators';
-import { AnalyticsService, CepEngineStatus, isSharedApama, PAGE_LABELS, ROUTES } from '../shared';
+import { AnalyticsService, CepEngineStatus, PAGE_LABELS, ROUTES } from '../shared';
 import { ActivatedRoute } from '@angular/router';
 import { ExtensionCardComponent } from './extension-card.component';
 
@@ -158,8 +158,7 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
 
     // Hint for a shared multi-tenant Apama. The status call can fail while the engine
     // is down; the hint then stays hidden.
-    this.isSharedApama$ = from(this.analyticsService.getCepStatus()).pipe(
-      map(status => isSharedApama(status)),
+    this.isSharedApama$ = from(this.analyticsService.isSharedApamaEngine()).pipe(
       catchError(() => of(false)),
       startWith(false),
       shareReplay(1)

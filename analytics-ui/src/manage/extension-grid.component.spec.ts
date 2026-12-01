@@ -54,6 +54,7 @@ describe('ExtensionGridComponent', () => {
       'clearAllCaches',
       'getEnrichedExtensions',
       'getCepStatus',
+      'isSharedApamaEngine',
       'restartCepEngine',
       'isExpectedTransientError',
       'uploadExtension'
@@ -62,6 +63,7 @@ describe('ExtensionGridComponent', () => {
     analytics.getCacheReloadRequests$.and.returnValue(cacheReload$);
     analytics.getEnrichedExtensions.and.resolveTo([mo('1'), mo('2')]);
     analytics.getCepStatus.and.resolveTo({} as never);
+    analytics.isSharedApamaEngine.and.resolveTo(false);
     analytics.isExpectedTransientError.and.returnValue(false);
     alerts = jasmine.createSpyObj<AlertService>('AlertService', ['add']);
     wizard = jasmine.createSpyObj<ExtensionWizardService>('ExtensionWizardService', ['open']);
@@ -145,7 +147,7 @@ describe('ExtensionGridComponent', () => {
     });
 
     it('flags a shared multi-tenant Apama', async () => {
-      analytics.getCepStatus.and.resolveTo({ microservice_name: 'apama-ctrl-mt' } as never);
+      analytics.isSharedApamaEngine.and.resolveTo(true);
       await create();
       const flags: boolean[] = [];
       component.isSharedApama$.subscribe(f => flags.push(f));
@@ -155,7 +157,7 @@ describe('ExtensionGridComponent', () => {
     });
 
     it('does not flag a per-tenant Apama', async () => {
-      analytics.getCepStatus.and.resolveTo({ microservice_name: 'apama-ctrl-1c-4g' } as never);
+      analytics.isSharedApamaEngine.and.resolveTo(false);
       await create();
       const flags: boolean[] = [];
       component.isSharedApama$.subscribe(f => flags.push(f));

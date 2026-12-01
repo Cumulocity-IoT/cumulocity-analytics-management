@@ -16,6 +16,7 @@ import {
   CepStatusObject
 } from '../model/analytics.model';
 import { CepError, fetchCepJSON, isTransientGatewayError } from './cep-error';
+import { isSharedApama } from './apama-engine';
 import { CepRestartService } from './cep-restart.service';
 
 /**
@@ -77,6 +78,26 @@ export class CepStatusService implements OnDestroy {
       });
     }
     return this.cachedCepStatus;
+  }
+
+  /**
+   * Whether this tenant uses a shared multi-tenant Apama (see `isSharedApama`). Reads the isolation
+   * of the engine's microservice; when the application cannot be read, the name decides.
+   */
+  async isSharedApamaEngine(): Promise<boolean> {
+    const status = await this.getCepStatus();
+    let isolation: string | undefined;
+    const applicationId = status?.microservice_application_id;
+    if (applicationId) {
+      try {
+        const { data } = await this.applicationService.detail(applicationId);
+        const value = (data as { manifest?: { isolation?: unknown } })?.manifest?.isolation;
+        isolation = typeof value === 'string' ? value : undefined;
+      } catch (error) {
+        console.warn('[CepStatusService] Could not read the isolation of the engine:', error);
+      }
+    }
+    return isSharedApama(isolation, status);
   }
 
   private async loadCepStatus(): Promise<CepStatusObject> {
