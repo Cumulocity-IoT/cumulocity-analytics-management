@@ -36,21 +36,7 @@
 
 <!-- CEP Status -->
 <c8y-action-bar-item [placement]="'right'">
-  <!-- Shared multi-tenant Apama: extensions cannot be deployed, so this takes the place of the extensions -->
-  @if (isSharedApama$ | async) {
-    <div class="row m-b-24">
-      <div class="col-lg-8 col-lg-offset-2 text-center">
-        <c8y-ui-empty-state
-          [icon]="'plugin'"
-          [title]="'Shared multi-tenant engine' | translate"
-          [subtitle]="
-            'Custom extensions cannot be deployed. Switch the tenant to a per-tenant Streaming Analytics engine.'
-              | translate
-          "
-        />
-      </div>
-    </div>
-  } @else if (cepStatus$ | async; as status) {
+  @if (cepStatus$ | async; as status) {
     <div class="c8y-realtime p-r-8">
       <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
       <a
@@ -129,7 +115,21 @@
     </a>
   </div>
 }
-@if (cepStatus$ | async; as status) {
+<!-- Shared multi-tenant Apama: extensions cannot be deployed, so this takes the place of the extensions -->
+@if (isSharedApama$ | async) {
+  <div class="row m-b-24">
+    <div class="col-lg-8 col-lg-offset-2 text-center">
+      <c8y-ui-empty-state
+        [icon]="'plugin'"
+        [title]="'Shared multi-tenant engine' | translate"
+        [subtitle]="
+          'Custom extensions cannot be deployed. Switch the tenant to a per-tenant Streaming Analytics engine.'
+            | translate
+        "
+      />
+    </div>
+  </div>
+} @else if (cepStatus$ | async; as status) {
   <!-- CEP Down -->
   @if (status === 'down') {
     <div class="col-lg-8 col-lg-offset-2 m-b-48 text-center">
