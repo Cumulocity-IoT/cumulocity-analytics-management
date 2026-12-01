@@ -32,6 +32,7 @@ export class CepStatusService implements OnDestroy {
   private cachedCepOperationObjectId: Promise<string | undefined> | null = null;
   private cachedCepStatus: Promise<CepStatusObject> | null = null;
   private cachedBackendAvailability: Promise<boolean> | null = null;
+  private cachedSharedApama: Promise<boolean> | null = null;
 
   private readonly realtime: Realtime;
   private readonly destroy$ = new Subject<void>();
@@ -84,7 +85,19 @@ export class CepStatusService implements OnDestroy {
    * Whether this tenant uses a shared multi-tenant Apama (see `isSharedApama`). Reads the isolation
    * of the engine's microservice; when the application cannot be read, the name decides.
    */
-  async isSharedApamaEngine(): Promise<boolean> {
+  isSharedApamaEngine(): Promise<boolean> {
+    // The isolation of a deployed microservice does not change while the page is open. Only a
+    // successful answer is kept, so a failed attempt (engine down) is retried.
+    if (!this.cachedSharedApama) {
+      this.cachedSharedApama = this.loadSharedApama().catch(error => {
+        this.cachedSharedApama = null;
+        throw error;
+      });
+    }
+    return this.cachedSharedApama;
+  }
+
+  private async loadSharedApama(): Promise<boolean> {
     const status = await this.getCepStatus();
     let isolation: string | undefined;
     const applicationId = status?.microservice_application_id;

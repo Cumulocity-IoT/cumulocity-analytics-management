@@ -21,11 +21,16 @@
 import { Injectable } from '@angular/core';
 import { TabFactory, Tab } from '@c8y/ngx-components';
 import { Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { AnalyticsService } from './analytics.service';
 import { PAGE_LABELS, ROUTE_ROOT, ROUTES } from '../util/analytics.constants';
 @Injectable()
 export class AnalyticsTabFactory implements TabFactory {
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private analyticsService: AnalyticsService
+  ) {}
 
   get(): Observable<Tab[]> {
     const tabs: Tab[] = [];
@@ -57,6 +62,14 @@ export class AnalyticsTabFactory implements TabFactory {
         orientation: 'horizontal'
       } as Tab);
     }
-    return of(tabs);
+    if (!tabs.length) {
+      return of(tabs);
+    }
+    // On a shared multi-tenant Apama no extension can be deployed: the page shows only a message,
+    // so there are no tabs. If the engine cannot be asked (down, no permission), keep the tabs.
+    return from(this.analyticsService.isSharedApamaEngine()).pipe(
+      map(shared => (shared ? [] : tabs)),
+      catchError(() => of(tabs))
+    );
   }
 }

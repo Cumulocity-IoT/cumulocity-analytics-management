@@ -16,87 +16,90 @@
   />
 </c8y-breadcrumb>
 
-<!-- Safe Mode Warning -->
-@if (isSafeMode$ | async) {
-  <c8y-action-bar-item [placement]="'left'">
-    <a
-      href="https://cumulocity.com/guides/streaming-analytics/troubleshooting/#safe-mode-on-startup"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="safe-mode-warning"
+<!-- The page shows only a message on a shared multi-tenant Apama, so no action bar either -->
+@if (!(isSharedApama$ | async)) {
+  <!-- Safe Mode Warning -->
+  @if (isSafeMode$ | async) {
+    <c8y-action-bar-item [placement]="'left'">
+      <a
+        href="https://cumulocity.com/guides/streaming-analytics/troubleshooting/#safe-mode-on-startup"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="safe-mode-warning"
+      >
+        <i
+          c8yIcon="warning"
+          class="animated fadeIn infinite safe-mode-pulse"
+        ></i>
+        <span class="text-warning p-r-8 p-l-4">{{ 'Safe Mode' | translate }}</span>
+      </a>
+    </c8y-action-bar-item>
+  }
+
+  <!-- CEP Status -->
+  <c8y-action-bar-item [placement]="'right'">
+    @if (cepStatus$ | async; as status) {
+      <div class="c8y-realtime p-r-8">
+        <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
+        <a
+          [href]="getCepMicroserviceUrl()"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="m-l-4"
+        >
+          {{ 'Streaming Analytics' | translate }}
+        </a>
+      </div>
+    }
+  </c8y-action-bar-item>
+
+  <!-- Actions -->
+  <c8y-action-bar-item [placement]="'right'">
+    <button
+      (click)="addExtension()"
+      class="btn btn-link"
     >
-      <i
-        c8yIcon="warning"
-        class="animated fadeIn infinite safe-mode-pulse"
-      ></i>
-      <span class="text-warning p-r-8 p-l-4">{{ 'Safe Mode' | translate }}</span>
-    </a>
+      <i c8yIcon="plus-circle"></i>
+      {{ 'Add extension' | translate }}
+    </button>
+  </c8y-action-bar-item>
+
+  <c8y-action-bar-item [placement]="'right'">
+    <button
+      (click)="restartCep()"
+      class="btn btn-link"
+    >
+      <i c8yIcon="c8y-solution-accelerator"></i>
+      {{ 'Restart to deploy extension' | translate }}
+    </button>
+  </c8y-action-bar-item>
+
+  <c8y-action-bar-item [placement]="'right'">
+    <button
+      (click)="reload()"
+      class="btn btn-link"
+    >
+      <i c8yIcon="refresh"></i>
+      {{ 'Refresh' | translate }}
+    </button>
+  </c8y-action-bar-item>
+
+  <!-- List Display Switch -->
+  <c8y-action-bar-item
+    [placement]="'left'"
+    itemClass="navbar-form hidden-xs"
+  >
+    <c8y-list-display-switch
+      class="d-flex a-i-center"
+      [attr.aria-label]="'Display as' | translate"
+      [listLength]="(extensions$ | async)?.length || 0"
+      (onListClassChange)="listClass = $event"
+    />
   </c8y-action-bar-item>
 }
 
-<!-- CEP Status -->
-<c8y-action-bar-item [placement]="'right'">
-  @if (cepStatus$ | async; as status) {
-    <div class="c8y-realtime p-r-8">
-      <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
-      <a
-        [href]="getCepMicroserviceUrl()"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="m-l-4"
-      >
-        {{ 'Streaming Analytics' | translate }}
-      </a>
-    </div>
-  }
-</c8y-action-bar-item>
-
-<!-- Actions -->
-<c8y-action-bar-item [placement]="'right'">
-  <button
-    (click)="addExtension()"
-    class="btn btn-link"
-  >
-    <i c8yIcon="plus-circle"></i>
-    {{ 'Add extension' | translate }}
-  </button>
-</c8y-action-bar-item>
-
-<c8y-action-bar-item [placement]="'right'">
-  <button
-    (click)="restartCep()"
-    class="btn btn-link"
-  >
-    <i c8yIcon="c8y-solution-accelerator"></i>
-    {{ 'Restart to deploy extension' | translate }}
-  </button>
-</c8y-action-bar-item>
-
-<c8y-action-bar-item [placement]="'right'">
-  <button
-    (click)="reload()"
-    class="btn btn-link"
-  >
-    <i c8yIcon="refresh"></i>
-    {{ 'Refresh' | translate }}
-  </button>
-</c8y-action-bar-item>
-
-<!-- List Display Switch -->
-<c8y-action-bar-item
-  [placement]="'left'"
-  itemClass="navbar-form hidden-xs"
->
-  <c8y-list-display-switch
-    class="d-flex a-i-center"
-    [attr.aria-label]="'Display as' | translate"
-    [listLength]="(extensions$ | async)?.length || 0"
-    (onListClassChange)="listClass = $event"
-  />
-</c8y-action-bar-item>
-
 <!-- Content -->
-@if (isSafeMode$ | async) {
+@if ((isSafeMode$ | async) && !(isSharedApama$ | async)) {
   <div
     class="alert alert-warning m-b-16 safe-mode-banner"
     role="alert"
