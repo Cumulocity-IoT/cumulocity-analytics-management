@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IManagedObject } from '@c8y/client';
 import { AlertService, CoreModule, StatusBar, StatusBarService } from '@c8y/ngx-components';
@@ -52,6 +52,15 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
   /** True when the tenant uses a shared multi-tenant Apama, which cannot run custom extensions. */
   isSharedApama$!: Observable<boolean>;
 
+  /**
+   * The shell's status bar service. It is optional on purpose: the plugin runs in the shell of the
+   * host application, and older shells (for example @c8y/ngx-components 1025.3) do not have it.
+   * Injecting it as a constructor parameter would fail the whole page there (NG0202).
+   */
+  private statusBarService: StatusBarService | null = null;
+  /** True when the hint is shown in the shell status bar; otherwise the page shows it itself. */
+  useStatusBar = false;
+
   // Template bindings
   isBackendServiceAvailable = false;
   /** Layout class chosen in the display switch (`interact-grid` or `interact-list`). */
@@ -91,7 +100,7 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
     private readonly analyticsService: AnalyticsService,
     private readonly alertService: AlertService,
     private readonly extensionWizard: ExtensionWizardService,
-    private readonly statusBarService: StatusBarService
+    private readonly injector: Injector
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -100,7 +109,7 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.statusBarService.remove(this.sharedApamaBar);
+    this.statusBarService?.remove(this.sharedApamaBar);
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -182,7 +191,13 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
       startWith(false),
       shareReplay(1)
     );
+    this.statusBarService =
+      typeof StatusBarService === 'undefined' ? null : this.injector.get(StatusBarService, null);
+    this.useStatusBar = !!this.statusBarService;
     this.isSharedApama$.pipe(takeUntil(this.destroy$)).subscribe(shared => {
+      if (!this.statusBarService) {
+        return;
+      }
       if (shared) {
         this.statusBarService.add(this.sharedApamaBar);
       } else {

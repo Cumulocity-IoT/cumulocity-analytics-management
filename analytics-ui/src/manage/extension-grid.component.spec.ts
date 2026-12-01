@@ -167,6 +167,11 @@ describe('ExtensionGridComponent', () => {
       expect(statusBar.add).not.toHaveBeenCalled();
     });
 
+    it('uses the shell status bar when the shell provides it', async () => {
+      await create();
+      expect(component.useStatusBar).toBeTrue();
+    });
+
     it('removes the status bar when the page is left', async () => {
       await create();
       component.ngOnDestroy();
