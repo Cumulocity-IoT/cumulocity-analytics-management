@@ -118,9 +118,10 @@
 <!-- Shared multi-tenant Apama: extensions cannot be deployed, so this takes the place of the extensions -->
 @if (isSharedApama$ | async) {
   <div class="row m-b-24">
-    <div class="col-lg-8 col-lg-offset-2 text-center">
+    <div class="col-lg-6 col-lg-offset-3 text-center">
       <c8y-ui-empty-state
         [icon]="'plugin'"
+        [horizontal]="true"
         [title]="'Shared multi-tenant engine' | translate"
         [subtitle]="
           'Custom extensions cannot be deployed. Switch the tenant to a per-tenant Streaming Analytics engine.'
