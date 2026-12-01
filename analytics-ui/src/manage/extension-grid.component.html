@@ -36,20 +36,6 @@
 
 <!-- CEP Status -->
 <c8y-action-bar-item [placement]="'right'">
-  @if (isSharedApama$ | async) {
-    <div class="row m-b-24">
-      <div class="col-lg-8 col-lg-offset-2 text-center">
-        <c8y-ui-empty-state
-          [icon]="'plugin'"
-          [title]="'Shared multi-tenant Streaming Analytics engine' | translate"
-          [subtitle]="
-            'Custom extensions cannot be deployed on a shared multi-tenant engine. To use this application, switch the tenant to a per-tenant Streaming Analytics engine.'
-              | translate
-          "
-        />
-      </div>
-    </div>
-  }
   @if (cepStatus$ | async; as status) {
     <div class="c8y-realtime p-r-8">
       <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>

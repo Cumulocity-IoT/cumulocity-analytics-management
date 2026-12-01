@@ -114,7 +114,7 @@ Test stages:
 
 Additional requirements:
 
-- Multi-tenant Apama: not supported. The UI shows a hint on the extensions page when the engine's microservice has `MULTI_TENANT` isolation (read from the application manifest; the name `apama-ctrl-*mt` is the fallback). The app is not disabled. Extensions cannot be deployed on a shared multi-tenant Apama, so the solution only works with a per-tenant (single-tenant) Apama. The CICD team's suggestion to disable the app with instructions on a shared Apama was dropped (decision 2026-11-30). Document the limit in the README and the release notes instead.
+- Multi-tenant Apama: not supported. The UI shows a warning status bar (the shell's `c8y-status-bar`, via `StatusBarService`) on the extensions page when the engine's microservice has `MULTI_TENANT` isolation (read from the application manifest; the name `apama-ctrl-*mt` is the fallback). The app is not disabled. Extensions cannot be deployed on a shared multi-tenant Apama, so the solution only works with a per-tenant (single-tenant) Apama. The CICD team's suggestion to disable the app with instructions on a shared Apama was dropped (decision 2026-11-30). Document the limit in the README and the release notes instead.
 - Security: keep lock files for npm and pip, enable Dependabot (configured in `.github/dependabot.yml`) and code scanning. The licensing check fills GitHub's dependency graph.
 - API contract: when PostMerge tests work, run the same tests in the apama PostMerge environment to catch Apama API regressions (including `/diagnostics/extensionNames`) before release.
 

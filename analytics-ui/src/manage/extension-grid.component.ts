@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IManagedObject } from '@c8y/client';
-import { AlertService, CoreModule } from '@c8y/ngx-components';
+import { AlertService, CoreModule, StatusBar, StatusBarService } from '@c8y/ngx-components';
 import { ExtensionWizardService } from '../repository/wizard/extension-wizard.service';
 import { gettext } from '@c8y/ngx-components/gettext';
 import {
@@ -57,6 +57,23 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
   /** Layout class chosen in the display switch (`interact-grid` or `interact-list`). */
   listClass = '';
 
+  /**
+   * Status bar of the shell (above the tabs), shown while the tenant uses a shared multi-tenant
+   * Apama. A hint only: nothing is disabled.
+   */
+  private readonly sharedApamaBar: StatusBar = {
+    id: 'analytics-management-shared-apama',
+    theme: 'warning',
+    priority: 10,
+    options: {
+      icon: 'plugin',
+      label: gettext('Shared multi-tenant engine'),
+      message: gettext(
+        'Custom extensions cannot be deployed. Switch the tenant to a per-tenant Streaming Analytics engine.'
+      )
+    }
+  };
+
   // Private subjects
   private readonly reload$ = new BehaviorSubject<boolean>(false);
   private readonly destroy$ = new Subject<void>();
@@ -73,7 +90,8 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private readonly analyticsService: AnalyticsService,
     private readonly alertService: AlertService,
-    private readonly extensionWizard: ExtensionWizardService
+    private readonly extensionWizard: ExtensionWizardService,
+    private readonly statusBarService: StatusBarService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -82,6 +100,7 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.statusBarService.remove(this.sharedApamaBar);
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -163,6 +182,13 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
       startWith(false),
       shareReplay(1)
     );
+    this.isSharedApama$.pipe(takeUntil(this.destroy$)).subscribe(shared => {
+      if (shared) {
+        this.statusBarService.add(this.sharedApamaBar);
+      } else {
+        this.statusBarService.remove(this.sharedApamaBar);
+      }
+    });
 
     // Combined reload trigger
     const reload$ = merge(this.reload$, this.analyticsService.getCacheReloadRequests$()).pipe(
