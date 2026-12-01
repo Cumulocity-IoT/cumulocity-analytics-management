@@ -1,7 +1,7 @@
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { IManagedObject } from '@c8y/client';
-import { AlertService, StatusBarService } from '@c8y/ngx-components';
+import { AlertService } from '@c8y/ngx-components';
 import { ExtensionWizardService } from '../repository/wizard/extension-wizard.service';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { AnalyticsService } from '../shared';
@@ -19,7 +19,6 @@ describe('ExtensionGridComponent', () => {
   let wizard: jasmine.SpyObj<ExtensionWizardService>;
   let cep$: BehaviorSubject<IManagedObject>;
   let cacheReload$: Subject<boolean>;
-  let statusBar: jasmine.SpyObj<StatusBarService>;
 
   async function create(routeData: Record<string, unknown> = { isBackendServiceAvailable: true }) {
     TestBed.configureTestingModule({
@@ -28,7 +27,6 @@ describe('ExtensionGridComponent', () => {
         { provide: AnalyticsService, useValue: analytics },
         { provide: AlertService, useValue: alerts },
         { provide: ExtensionWizardService, useValue: wizard },
-        { provide: StatusBarService, useValue: statusBar },
         { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } }
       ]
     });
@@ -67,7 +65,6 @@ describe('ExtensionGridComponent', () => {
     analytics.getCepStatus.and.resolveTo({} as never);
     analytics.isSharedApamaEngine.and.resolveTo(false);
     analytics.isExpectedTransientError.and.returnValue(false);
-    statusBar = jasmine.createSpyObj<StatusBarService>('StatusBarService', ['add', 'remove']);
     alerts = jasmine.createSpyObj<AlertService>('AlertService', ['add']);
     wizard = jasmine.createSpyObj<ExtensionWizardService>('ExtensionWizardService', ['open']);
     spyOn(console, 'error');
@@ -149,33 +146,24 @@ describe('ExtensionGridComponent', () => {
       expect(modes).toEqual([false, true]);
     });
 
-    it('shows a warning status bar for a shared multi-tenant Apama', async () => {
+    it('flags a shared multi-tenant Apama', async () => {
       analytics.isSharedApamaEngine.and.resolveTo(true);
       await create();
+      const flags: boolean[] = [];
+      component.isSharedApama$.subscribe(f => flags.push(f));
       await Promise.resolve();
       await Promise.resolve();
-      expect(statusBar.add).toHaveBeenCalledWith(
-        jasmine.objectContaining({ id: 'analytics-management-shared-apama', theme: 'warning' })
-      );
+      expect(flags).toEqual([false, true]);
     });
 
-    it('does not show the status bar for a per-tenant Apama', async () => {
+    it('does not flag a per-tenant Apama', async () => {
       analytics.isSharedApamaEngine.and.resolveTo(false);
       await create();
+      const flags: boolean[] = [];
+      component.isSharedApama$.subscribe(f => flags.push(f));
       await Promise.resolve();
       await Promise.resolve();
-      expect(statusBar.add).not.toHaveBeenCalled();
-    });
-
-    it('uses the shell status bar when the shell provides it', async () => {
-      await create();
-      expect(component.useStatusBar).toBeTrue();
-    });
-
-    it('removes the status bar when the page is left', async () => {
-      await create();
-      component.ngOnDestroy();
-      expect(statusBar.remove).toHaveBeenCalled();
+      expect(flags[flags.length - 1]).toBeFalse();
     });
 
     it('marks every extension as not loaded while the engine is in safe mode', fakeAsync(async () => {

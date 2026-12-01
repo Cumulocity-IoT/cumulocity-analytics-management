@@ -36,8 +36,8 @@
 
 <!-- CEP Status -->
 <c8y-action-bar-item [placement]="'right'">
-  <!-- Fallback when the shell has no status bar (older host applications) -->
-  @if (!useStatusBar && (isSharedApama$ | async)) {
+  <!-- Shared multi-tenant Apama: extensions cannot be deployed, so this takes the place of the extensions -->
+  @if (isSharedApama$ | async) {
     <div class="row m-b-24">
       <div class="col-lg-8 col-lg-offset-2 text-center">
         <c8y-ui-empty-state
@@ -50,8 +50,7 @@
         />
       </div>
     </div>
-  }
-  @if (cepStatus$ | async; as status) {
+  } @else if (cepStatus$ | async; as status) {
     <div class="c8y-realtime p-r-8">
       <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
       <a
