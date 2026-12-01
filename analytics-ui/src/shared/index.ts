@@ -4,6 +4,7 @@ export * from './component/confirmation-modal.component';
 export * from './wizard/extension-add-wizard.component';
 export * from './wizard/extension-add.component';
 export * from './analytics/analytics.service';
+export * from './cep/apama-engine';
 export * from './cep/cep-error';
 export * from './cep/cep-restart.service';
 export * from './cep/cep-status.service';

@@ -144,6 +144,26 @@ describe('ExtensionGridComponent', () => {
       expect(modes).toEqual([false, true]);
     });
 
+    it('flags a shared multi-tenant Apama', async () => {
+      analytics.getCepStatus.and.resolveTo({ microservice_name: 'apama-ctrl-mt' } as never);
+      await create();
+      const flags: boolean[] = [];
+      component.isSharedApama$.subscribe(f => flags.push(f));
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(flags).toEqual([false, true]);
+    });
+
+    it('does not flag a per-tenant Apama', async () => {
+      analytics.getCepStatus.and.resolveTo({ microservice_name: 'apama-ctrl-1c-4g' } as never);
+      await create();
+      const flags: boolean[] = [];
+      component.isSharedApama$.subscribe(f => flags.push(f));
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(flags[flags.length - 1]).toBeFalse();
+    });
+
     it('marks every extension as not loaded while the engine is in safe mode', fakeAsync(async () => {
       cep$.next(cepObject('UP', true));
       analytics.getEnrichedExtensions.and.resolveTo([

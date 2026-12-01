@@ -36,7 +36,19 @@
 
 <!-- CEP Status -->
 <c8y-action-bar-item [placement]="'right'">
-  @if (cepStatus$ | async; as status) {
+  @if (isSharedApama$ | async) {
+  <div
+    class="alert alert-info m-b-16 safe-mode-banner"
+    role="alert"
+  >
+    <strong>{{ 'This tenant uses a shared multi-tenant Streaming Analytics engine.' | translate }}</strong>
+    {{
+      'Custom extensions cannot be deployed on it. To use this application, switch the tenant to a per-tenant Streaming Analytics engine.'
+        | translate
+    }}
+  </div>
+}
+@if (cepStatus$ | async; as status) {
     <div class="c8y-realtime p-r-8">
       <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
       <a
