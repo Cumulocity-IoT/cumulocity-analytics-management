@@ -49,7 +49,6 @@ The requirements outlive any given implementation and are what you check a chang
 | Document | Covers |
 |---|---|
 | [block-marketplace/](block-marketplace/REQUIREMENTS.md) | Earlier requirements and concept for the browser-based block ecosystem ([CONCEPT.md](block-marketplace/CONCEPT.md), [DIRECT_UPLOAD.md](block-marketplace/DIRECT_UPLOAD.md)) |
-| [pipeline/](pipeline/REQUIREMENTS.md) | CI pipeline integration requirements |
 | [../UI-GUIDE.md](../UI-GUIDE.md) · [../BACKEND-GUIDE.md](../BACKEND-GUIDE.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) | Development guides and architecture decisions |
 | [../api/](../api/README.md) | REST API of the microservice |
 
@@ -57,6 +56,5 @@ The requirements outlive any given implementation and are what you check a chang
 
 | Topic | State |
 |---|---|
-| CI pipeline, Helm charts, SBOM | Planned, nothing implemented. See [pipeline/REQUIREMENTS.md](pipeline/REQUIREMENTS.md) |
 | Event-driven direct upload | Unverified experiment. See [block-marketplace/DIRECT_UPLOAD.md](block-marketplace/DIRECT_UPLOAD.md) |
 | German translations | `de.po` is not regenerated for recent texts |
