@@ -1,11 +1,15 @@
 {
   "apiVersion": "2",
-  "version": "{VERSION}-SNAPSHOT",
+  "version": "{VERSION}",
   "provider": {
     "name": "Cumulocity GmbH"
   },
   "contextPath": "analytics-ext-service",
   "isolation": "MULTI_TENANT",
+  "resources": {
+    "cpu": "0.25",
+    "memory": "512M"
+  },
   "requiredRoles": [
     "ROLE_OPTION_MANAGEMENT_READ",
     "ROLE_OPTION_MANAGEMENT_ADMIN",
@@ -15,5 +19,9 @@
     "ROLE_INVENTORY_CREATE",
     "ROLE_CEP_MANAGEMENT_ADMIN"
   ],
-  "roles": []
+  "roles": [
+    "ROLE_ANALYTICS_MANAGEMENT_READ",
+    "ROLE_ANALYTICS_MANAGEMENT_CREATE",
+    "ROLE_ANALYTICS_MANAGEMENT_ADMIN"
+  ]
 }

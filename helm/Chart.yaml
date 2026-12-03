@@ -1,0 +1,7 @@
+apiVersion: v2
+name: analytics-management
+description: Deploys the Analytics Management UI plugin and the analytics-ext-service microservice to a Cumulocity tenant with the microservice-deployer.
+type: application
+# Placeholders for local linting. The release sets both: helm package --version <v> --app-version <v>
+version: 0.0.0
+appVersion: "0.0.0"

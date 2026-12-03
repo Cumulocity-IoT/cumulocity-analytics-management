@@ -1,0 +1,36 @@
+# Component name. It is the folder below staging-resources/sag/ and must match the build descriptor.
+component: analytics-management
+
+registry:
+  domain: registry.c8y.io
+
+images:
+  # Runs the deployment Job; the chart ships no image of its own.
+  microservice_deployer:
+    name: tools/microservice-deployer
+    tag: "6.1.57"
+
+# Zip names below staging-resources/sag/<component>/<appVersion>/. The UI plugin zip name carries the version.
+assets:
+  microservice:
+    zip: analytics-ext-service.zip
+  uiPlugin:
+    zip: "c8y-pkg-analytics-extension-{{ .Chart.AppVersion }}.zip"
+
+deploy:
+  imagePullPolicy: IfNotPresent
+  createImagePullSecret: false
+  imagePullSecrets:
+    - name: registry-pull-secrets
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade,post-rollback
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  createSystemEnvSecret: false
+  # Secret with the tenant URL, credentials and the resource base URL (the deployer's system settings).
+  systemEnvSecretName: "microservice-deployer-system-env"
+  # In-place retries; the deployer skips assets that are already at the zip's version.
+  backoffLimit: 2
+  # Extra deployer environment. Entries here win over the values the chart derives from "assets".
+  env:
+    UI_PLUGINS_AVAILABILITY: "SHARED"

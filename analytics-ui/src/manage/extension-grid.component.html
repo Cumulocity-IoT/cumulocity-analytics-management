@@ -1,70 +1,139 @@
-<c8y-title>{{ 'All extensions' | translate }}</c8y-title>
+<c8y-title>{{ labels.extensions | translate }}</c8y-title>
 
 <c8y-breadcrumb>
-  <c8y-breadcrumb-item [icon]="'c8y-atom'" [label]="'Ecosystem' | translate" />
-  <c8y-breadcrumb-item [icon]="'c8y-streaming-analytics'" [label]="'Analytics' | translate" />
   <c8y-breadcrumb-item
-    [icon]="'c8y-modules'"
-    [label]="'Manage extensions' | translate"
-    [path]="'c8y-pkg-analytics-extension/manage'" />
+    [icon]="'c8y-atom'"
+    [label]="'Ecosystem' | translate"
+  />
+  <c8y-breadcrumb-item
+    [icon]="'c8y-streaming-analytics'"
+    [label]="'Analytics' | translate"
+  />
+  <c8y-breadcrumb-item
+    [icon]="'plugin'"
+    [label]="labels.extensions | translate"
+    [path]="routes.manage"
+  />
 </c8y-breadcrumb>
 
-<!-- Safe Mode Warning -->
-@if (isSafeMode$ | async) {
-  <c8y-action-bar-item [placement]="'left'">
-    <a
-      href="https://cumulocity.com/guides/streaming-analytics/troubleshooting/#safe-mode-on-startup"
-      target="_blank"
-      class="safe-mode-warning">
-      <i c8yIcon="warning" class="animated fadeIn infinite safe-mode-pulse"></i>
-      <span class="text-warning p-r-8 p-l-4">{{ 'Safe Mode' | translate }}</span>
-    </a>
+<!-- The page shows only a message on a shared multi-tenant Apama, so no action bar either -->
+@if (!(isSharedApama$ | async)) {
+  <!-- Safe Mode Warning -->
+  @if (isSafeMode$ | async) {
+    <c8y-action-bar-item [placement]="'left'">
+      <a
+        href="https://cumulocity.com/guides/streaming-analytics/troubleshooting/#safe-mode-on-startup"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="safe-mode-warning"
+      >
+        <i
+          c8yIcon="warning"
+          class="animated fadeIn infinite safe-mode-pulse"
+        ></i>
+        <span class="text-warning p-r-8 p-l-4">{{ 'Safe Mode' | translate }}</span>
+      </a>
+    </c8y-action-bar-item>
+  }
+
+  <!-- CEP Status -->
+  <c8y-action-bar-item [placement]="'right'">
+    @if (cepStatus$ | async; as status) {
+      <div class="c8y-realtime p-r-8">
+        <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
+        <a
+          [href]="getCepMicroserviceUrl()"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="m-l-4"
+        >
+          {{ 'Streaming Analytics' | translate }}
+        </a>
+      </div>
+    }
+  </c8y-action-bar-item>
+
+  <!-- Actions -->
+  <c8y-action-bar-item [placement]="'right'">
+    <button
+      (click)="addExtension()"
+      class="btn btn-link"
+    >
+      <i c8yIcon="plus-circle"></i>
+      {{ 'Add extension' | translate }}
+    </button>
+  </c8y-action-bar-item>
+
+  <c8y-action-bar-item [placement]="'right'">
+    <button
+      (click)="restartCep()"
+      class="btn btn-link"
+    >
+      <i c8yIcon="c8y-solution-accelerator"></i>
+      {{ 'Restart to deploy extension' | translate }}
+    </button>
+  </c8y-action-bar-item>
+
+  <c8y-action-bar-item [placement]="'right'">
+    <button
+      (click)="reload()"
+      class="btn btn-link"
+    >
+      <i c8yIcon="refresh"></i>
+      {{ 'Refresh' | translate }}
+    </button>
+  </c8y-action-bar-item>
+
+  <!-- List Display Switch -->
+  <c8y-action-bar-item
+    [placement]="'left'"
+    itemClass="navbar-form hidden-xs"
+  >
+    <c8y-list-display-switch
+      class="d-flex a-i-center"
+      [attr.aria-label]="'Display as' | translate"
+      [listLength]="(extensions$ | async)?.length || 0"
+      (onListClassChange)="listClass = $event"
+    />
   </c8y-action-bar-item>
 }
 
-<!-- CEP Status -->
-<c8y-action-bar-item [placement]="'right'">
-  @if (cepStatus$ | async; as status) {
-    <div class="c8y-realtime p-r-8">
-      <i [c8yIcon]="status === 'up' ? 'ok text-success' : 'warning text-warning'"></i>
-      <a [href]="getCepMicroserviceUrl()" target="_blank" class="m-l-4">
-        {{ 'Streaming Analytics' | translate }}
-      </a>
-    </div>
-  }
-</c8y-action-bar-item>
-
-<!-- Actions -->
-<c8y-action-bar-item [placement]="'right'">
-  <button (click)="addExtension()" class="btn btn-link">
-    <i c8yIcon="plus-circle"></i>
-    {{ 'Add extension' | translate }}
-  </button>
-</c8y-action-bar-item>
-
-<c8y-action-bar-item [placement]="'right'">
-  <button (click)="restartCep()" class="btn btn-link">
-    <i c8yIcon="c8y-solution-accelerator" ></i>
-    {{ 'Restart to deploy extension' | translate }}
-  </button>
-</c8y-action-bar-item>
-
-<c8y-action-bar-item [placement]="'right'">
-  <button (click)="reload()" class="btn btn-link">
-    <i c8yIcon="refresh"></i>
-    {{ 'Refresh' | translate }}
-  </button>
-</c8y-action-bar-item>
-
-<!-- List Display Switch -->
-<c8y-action-bar-item [placement]="'left'" itemClass="navbar-form hidden-xs">
-  <c8y-list-display-switch
-    (onListClassChange)="listClass = $event"
-    [listLength]="(extensions$ | async)?.length || 0" />
-</c8y-action-bar-item>
-
 <!-- Content -->
-@if (cepStatus$ | async; as status) {
+@if ((isSafeMode$ | async) && !(isSharedApama$ | async)) {
+  <div
+    class="alert alert-warning m-b-16 safe-mode-banner"
+    role="alert"
+  >
+    <strong>{{ 'The correlator is in safe mode.' | translate }}</strong>
+    {{
+      'It restarted repeatedly, so no extensions are loaded. The extension that was added or updated last is the most likely cause; it is marked below. Delete or fix it, then restart to leave safe mode.'
+        | translate
+    }}
+    <a
+      href="https://cumulocity.com/guides/streaming-analytics/troubleshooting/#safe-mode-on-startup"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {{ 'Learn more' | translate }}
+    </a>
+  </div>
+}
+<!-- Shared multi-tenant Apama: extensions cannot be deployed, so this takes the place of the extensions -->
+@if (isSharedApama$ | async) {
+  <div class="row m-b-24">
+    <div class="col-lg-6 col-lg-offset-3 text-center">
+      <c8y-ui-empty-state
+        [icon]="'plugin'"
+        [horizontal]="true"
+        [title]="'Shared multi-tenant engine' | translate"
+        [subtitle]="
+          'Custom extensions cannot be deployed. Switch the tenant to a per-tenant Streaming Analytics engine.'
+            | translate
+        "
+      />
+    </div>
+  </div>
+} @else if (cepStatus$ | async; as status) {
   <!-- CEP Down -->
   @if (status === 'down') {
     <div class="col-lg-8 col-lg-offset-2 m-b-48 text-center">
@@ -79,16 +148,44 @@
   <!-- Extensions Grid -->
   @if (status === 'up') {
     @if (extensions$ | async; as extensions) {
-      <div class="card-group" [ngClass]="listClass">
+      <div
+        class="card-group"
+        [ngClass]="listClass"
+        role="list"
+      >
+        <!-- Column headers, shown by the platform in list layout only. Same classes and padding as
+             the blocks of the extension card, so the columns line up. -->
+        <div
+          class="page-sticky-header hidden-xs"
+          role="presentation"
+        >
+          <div class="d-flex">
+            <div class="card-block card-column-20">
+              <p>{{ 'Name' | translate }}</p>
+            </div>
+            <div class="card-block p-l-0 p-r-0 card-column-20">
+              <p>{{ 'Status' | translate }}</p>
+            </div>
+            <div class="card-block p-l-0 p-r-0 card-column-20">
+              <p>{{ 'Type' | translate }}</p>
+            </div>
+            <div class="card-block p-l-0 p-r-0 card-column-20">
+              <p>{{ 'Last updated' | translate }}</p>
+            </div>
+          </div>
+        </div>
         <!-- Extension Cards -->
         @for (extension of extensions; track trackByExtension($index, extension)) {
           <div
-            class="col-xs-12 col-sm-4 col-md-3">
+            class="col-xs-12 col-sm-4 col-md-3"
+            role="listitem"
+          >
             <a17t-extension-card
               (extensionChanged)="reload()"
               [isBackendServiceAvailable]="isBackendServiceAvailable"
               [extension]="extension"
-              class="d-contents" />
+              class="d-contents"
+            />
           </div>
         }
       </div>
@@ -100,8 +197,12 @@
               [icon]="'plugin'"
               [title]="'No extensions loaded.' | translate"
               [subtitle]="'Add your first extension by clicking below.' | translate"
-              [horizontal]="true">
-              <button (click)="addExtension()" class="btn btn-default btn-sm m-t-8">
+              [horizontal]="true"
+            >
+              <button
+                (click)="addExtension()"
+                class="btn btn-default btn-sm m-t-8"
+              >
                 {{ 'Add extension' | translate }}
               </button>
             </c8y-ui-empty-state>

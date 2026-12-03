@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 /*
  * Copyright (c) 2025 Cumulocity GmbH
  *
@@ -19,10 +20,13 @@
  */
 
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
+  inject,
   OnInit,
-  ViewEncapsulation
+  ViewEncapsulation,
+  DestroyRef
 } from '@angular/core';
 
 import {
@@ -36,27 +40,34 @@ import {
 import {
   AnalyticsService,
   BooleanRendererComponent,
-  CepBlock
+  CepBlock,
+  PAGE_LABELS,
+  ROUTES
 } from '../shared';
-import { LabelRendererComponent } from '../shared/renderer/label.renderer';
+import { LabelRendererComponent } from '../shared/component/label-renderer.component';
+
+import { gettext } from '@c8y/ngx-components/gettext';
 
 @Component({
   selector: 'a17t-block-grid',
   templateUrl: 'block-grid.component.html',
   styleUrls: ['./block-grid.component.css'],
   encapsulation: ViewEncapsulation.None,
-  standalone: true,
   imports: [CoreModule]
 })
 export class BlockGridComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  readonly labels = PAGE_LABELS;
+  readonly routes = ROUTES;
+
   loading: boolean = true;
 
-  refresh: EventEmitter<any> = new EventEmitter<any>();
+  refresh: EventEmitter<void> = new EventEmitter<void>();
 
   blocks: CepBlock[] = [];
   actionControls: ActionControl[] = [];
 
-  titleBlock: string = 'Analytics Builder blocks';
+  titleBlock: string = gettext('Blocks in the engine');
 
   columnsBlocks: Column[] = [
     {
@@ -106,10 +117,15 @@ export class BlockGridComponent implements OnInit {
     }
   ];
 
-  pagination: Pagination = {
-    pageSize: 3,
-    currentPage: 1
-  };
+  /**
+   * The data grid has no default pagination and fails to render rows without one. 25 is the
+   * smallest page size it offers.
+   */
+  pagination: Pagination = { pageSize: 25, currentPage: 1 };
+
+  // The shell may run Angular without zone.js, where a plain field changed after an
+  // `await` is not rendered by itself. `markForCheck` asks for a render in either mode.
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     public analyticsService: AnalyticsService,
@@ -118,19 +134,22 @@ export class BlockGridComponent implements OnInit {
 
   async ngOnInit() {
     await this.loadBlocks();
-    this.refresh.subscribe(() => {
+    this.refresh.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.loadBlocks();
     });
   }
 
   async loadBlocks() {
     this.loading = true;
+    this.cdr.markForCheck();
     try {
       this.analyticsService.clearAllCaches();
       const blocks = await this.analyticsService.getDeployedBlocks();
       this.blocks = blocks;
+      this.cdr.markForCheck();
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 }

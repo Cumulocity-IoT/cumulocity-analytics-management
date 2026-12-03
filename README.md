@@ -1,195 +1,187 @@
 # Analytics Builder Management
 
+A Cumulocity web plugin, with an optional microservice, that manages Analytics Builder extensions in the Streaming Analytics application. You upload custom block extensions, or build them online from blocks in GitHub repositories.
+
 ## Content
-- [Overview](#overview)
 - [Documentation](#documentation)
-- [Manage custom extension](#manage-custom-extension)
-  - [Upload custom extension](#upload-custom-extension)
-  - [Build custom extension](#build-custom-extension)
-  - [Options for custom extension](#options-for-custom-extension)
-- [Samples repositories and building custom extensions](#samples-repositories-and-building-custom-extensions)
-- [Monitoring](#monitoring)
-- [Installation](#installation-of-plugin-as-community-plugin)
-- [Build Instructions](#build-instructions)
-- [Analytics Builder Extension Backend](#analytics-builder-extension-backend)
-- [Analytics Builder Block SDK](#analytics-builder-block-sdk)
+- [Overview](#overview)
+- [Manage custom extensions](#manage-custom-extensions)
+- [Safe Mode](#safe-mode)
+- [Sample repositories and building custom extensions](#sample-repositories-and-building-custom-extensions)
+- [Backend service](#backend-service)
+- [Access control](#access-control)
+- [Installation](#installation)
+- [Build the plugin](#build-the-plugin)
+- [Backend microservice](#backend-microservice)
+- [Analytics Builder block SDK](#analytics-builder-block-sdk)
+- [Repository layout for building extensions](#repository-layout-for-building-extensions)
 - [Troubleshooting](#troubleshooting)
-- [Repository Layout](#repository-layout)
 
 ## Documentation
 
-**Start here for project overview and contribution:**
-- [AGENT.md](AGENT.md) - System overview, architecture, how to run
-- [IMPROVEMENTS.md](IMPROVEMENTS.md) - Comprehensive improvement roadmap
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Architecture Decision Records (ADRs)
-- [CONTRIBUTING.md](CONTRIBUTING.md) - Contributing guidelines and development workflow
-- [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) - Latest improvements implemented
-- [analytics-service/API.md](analytics-service/API.md) - Backend API documentation
+- [AGENT.md](AGENT.md) - system overview, architecture, how to run
+- [CONTRIBUTING.md](CONTRIBUTING.md) - contribution guidelines and development workflow
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - architecture decision records
+- [docs/UI-GUIDE.md](docs/UI-GUIDE.md) and [docs/BACKEND-GUIDE.md](docs/BACKEND-GUIDE.md) - frontend and backend guides
+- [analytics-service/docs/API.md](analytics-service/docs/API.md) - backend API
+- [analytics-service/README.md](analytics-service/README.md) - backend microservice
+- [docs/MIGRATION-SECURITY-2026-10.md](docs/MIGRATION-SECURITY-2026-10.md) - migration guide for the October 2026 security hardening
 
-**For developers:**
-- Run tests: `npm test` (frontend) or `pytest` (backend)
-- Code quality: `npm run lint` and `npm run format` (frontend)
-- Development setup: See [CONTRIBUTING.md](CONTRIBUTING.md)
+Run the tests with `npm test` in `analytics-ui` (frontend) or `pytest` in `analytics-service` (backend).
 
 ## Overview
 
-This solution extends the functionality of the standard Cumulocity Streaming Analytics application by incorporating a plugin to manage and add Analytics Builder Blocks as extensions. The current standard user interface lacks the capability to upload custom blocks packaged as **.zip** files. This plugin enhances the Streaming-Analytics UI by introducing these capabilities.
+The standard Streaming Analytics user interface cannot upload custom blocks packaged as **.zip** files. This plugin adds that capability and manages Analytics Builder blocks as extensions.
 
-The extension allows you to manage the complete lifecycle of an extension:
-* List, upload, download, update and delete Analytics Builder extensions.
+The plugin covers the lifecycle of an extension:
+* List, upload, download, update, and delete Analytics Builder extensions.
 * List installed blocks.
-* Manage GitHub repositories, which act as a source for dynamically building new extensions.
+* Manage GitHub repositories as the source for building new extensions.
 * Build new extensions from selected blocks and deploy them in the Streaming Analytics engine.
-* Monitor alarm status and events sent from the Analytics Builder engine to analyze deployment failures.
+* Show a Safe Mode warning when the engine did not load the extensions, and mark the suspected extension.
 
-Analytics Builder blocks are build using the [Analytics Builder Block SDK](https://github.com/Cumulocity-IoT/apama-analytics-builder-block-sdk). Additionally, externally built extensions can be uploaded in the UI. 
+Analytics Builder blocks are built using the [Analytics Builder Block SDK](https://github.com/Cumulocity-IoT/apama-analytics-builder-block-sdk). Externally built extensions can be uploaded in the UI.
 
-![Extension installation](resources/images/extension-add-extension.png)
+![Extension installation](resources/images/extension-upload.png)
 
-In addition a table lists all installed analytics blocks with the following information: name, category, custom block, extension package name.
+The plugin adds three tabs: **Extensions**, **Block library**, and **Installed blocks**. The **Installed blocks** tab lists all installed analytics blocks with their name, category, whether they are custom blocks, and the extension package they belong to.
 
 ![Block list](resources/images/block-list.png)
 
-## Manage custom extension
-Custom extension can be uploaded from your local system. In addition they can be downloaded and deletes as well.
-For a deletion or upload to take effect you need to restart the analytics streaming engine.
+## Manage custom extensions
+You can upload custom extensions from your local system, download them, and delete them. An upload, update or deletion only takes effect after you restart the Streaming Analytics engine.
 
 ### Upload custom extension
 
-An externally built extensions can be uploaded via the button **Add extension**. 
-Simply drop the **.zip** file to the modal dialog and the extension will be loaded to the repository, but not yet deployed. To use them, restart the Streaming Analytics engine by clicking on the button **Restart to deploy extension** and wait for the notification confirming the engine restart.
-When you try to add an extension with a name that already exists, you have the choice to confirm that the version of the existing extension is replaces with the new one you are about to upload. You can as well cancel the process if this is not what you intend.
+Upload an externally built extension with the button **Add extension**. Drop the **.zip** file into the dialog. The extension is stored in the inventory but not yet deployed. To deploy it, click **Restart to deploy extension** and wait for the notification confirming the engine restart.
+If an extension with the same name already exists, the plugin asks you to confirm the replacement. You can also cancel.
 
-![Build custom extension](resources/images/extension-update-extension-modal.png)
+![Update extension](resources/images/extension-update-modal.png)
 
-After the deployment (restart of streaming analytics) the block will be available within the Streaming Analytics Application.
+After the restart the blocks are available in the Streaming Analytics application.
 
-When the deployment of the extension was not successful an indicator [Safe Mode](https://cumulocity.com/guides/streaming-analytics/troubleshooting/#safe-mode-on-startup) modus appears in the action bar of the **Manage extensions** tab, as on the image below. 
+## Safe Mode
 
-![Monitoring](resources/images/extension-safe-mode.png)
+If the Streaming Analytics engine fails to load an extension, it starts in Safe Mode and loads no extensions. The plugin then shows a warning and marks the suspected extension.
 
- This usually happen when you try to deploy a faulty extension. In this case please check the logs of the microservice **apama-ctrl-Xc-Xg**, delete the extension and restart the Streaming Analytics engine.
+![Safe Mode warning](resources/images/extension-safe-mode.png)
 
-Removing an extension will eliminate the block once more. It's important to note that when deleting an extension, there is no verification of whether the blocks within this extension are utilized in existing models. This could lead to models that are no longer deployable.
+Safe Mode lasts until the engine restarts. Delete the suspected extension, then click **Restart to deploy extension**.
 
-![Use Extension](resources/images/use-analytics-builder-block.png)
+## Sample repositories and building custom extensions
 
-### Options for custom extension
-For a custom extension you have the following options:
-* Delete: deletes the custom extension permanently. To take effect you need to restart the streaming analytics engine.
-* Update: updates the custom extension with a new version of the extension. To take effect you need to restart the streaming analytics engine.
-* Details: lists the included blocks of the custom extension on a detail page.
-* Download: downloads the custom extension as a zip file.
+On the **Block library** tab you register GitHub repositories as the source for new extensions. The plugin lists the blocks of each repository. Select **Add extension** to start the wizard. It offers three paths: deploy a release from GitHub, build a new extension from the blocks of one repository, or upload a zip file. Building from extensions.yaml sections requires the [backend microservice](#backend-microservice).
 
+Public repositories need no token. For private repositories, enter a GitHub Personal Access Token (PAT) for the repository, or set a **Global Personal Access Token** that applies to every repository without its own token. A repository token takes precedence over the global one. Unauthenticated GitHub requests are limited to 60 per hour for each IP address, and a valid token raises the limit to 5,000 per hour.
 
-![Build custom extension](resources/images/extension-manage-extension.png)
+![Manage repositories](resources/images/repository-manage.png)
 
-## Samples repositories and building custom extensions
-Block samples from GitHub repositories can be selected to build a custom extension online. To utilize this option, you must first configure your GitHub repository. Configured repositories can be updated, deleted, and enabled/disabled. Only enabled repositories will appear in the list of block samples. You can manage GitHub repositories using the provided user interface (UI):
+A tenant without configured repositories starts with [Cumulocity-IoT/analytics-builder-blocks-contrib](https://github.com/Cumulocity-IoT/analytics-builder-blocks-contrib). See [Repository layout for building extensions](#repository-layout-for-building-extensions) for the supported folder structures.
 
-![Manage repositories](resources/images/repository-samples-manage-repository.png)
+## Backend service
 
-In addition you can view the EPL (event processing language) source code:
+The plugin uses the backend microservice `analytics-ext-service` automatically when it is deployed and responding. Otherwise it works in browser-only mode, where you cannot build extensions. If the microservice is not deployed, the action bar of the **Block library** tab shows a **Backend service not deployed** warning button. Select it after you deploy the microservice while the page is open.
 
-![View source code](resources/images/repository-samples-view-code-modal.png)
+## Access control
 
-Building a custom extension starts by selecting the blocks from the list of samples. On selection of blocks an action in the table header appears `custom extension`.
-The modal dialog provides the option:
-* to name the custom extension
-* to upload the extension automatically to the Cumulocity Inventory. The created custom extension is otherwise downloaded to locally. It still requires the restart of the analytics engine.
-* to restart the streaming analytics engine to load the created custom extension.
+### Application roles
 
-![Create extension](resources/images/extension-create-extension-modal.png)
+The microservice `analytics-ext-service` checks one of three application roles on every request. The microservice manifest declares the roles, and the platform creates them when you subscribe the microservice.
 
-If an extension is built using the backend, additional build information is added to the extension. In this case, the extension can be rebuilt from the same repository.
+| Role | Allows |
+|------|--------|
+| `ROLE_ANALYTICS_MANAGEMENT_READ` | Read the engine status, list repositories, browse repository content, and build an extension as a download |
+| `ROLE_ANALYTICS_MANAGEMENT_CREATE` | Everything in READ, and build an extension with upload to the inventory |
+| `ROLE_ANALYTICS_MANAGEMENT_ADMIN` | Everything in CREATE, and change repositories, delete extensions, rebuild extensions, and restart the engine |
 
-![Build information](resources/images/extension-manage-build-information.png)
+A higher role includes the lower ones, so assign one role to each user. The microservice enforces this rule. Cumulocity does not.
 
-## Monitoring
+| Endpoint | Required role |
+|----------|---------------|
+| `GET /cep/id`, `GET /cep/status` | READ |
+| `GET /repository/configuration`, `GET /repository/contentList`, `GET /repository/content` | READ |
+| `POST /extension/repository`, `POST /extension/list`, `POST /extension/yaml` | READ; CREATE with `upload=true`; ADMIN with `rebuild=true` or `deploy=true` |
+| `POST /repository/configuration` | ADMIN |
+| `DELETE /extension`, `DELETE /extension/{id}` | ADMIN |
+| `GET /health` | None |
 
-On the monitoring tab you can view the latest alarms and events for the Streaming Analytics Engine. This is especially helpful if after an upload of a new extension no extension is loaded. 
+A request without a valid login receives `401`. A request without the required role receives `403` with the message `Missing required role <role>`. The microservice checks the role before it reads the request body or changes anything.
 
-The property `is_safe_mode` is an indication if the engine was started in [Safe Mode](https://cumulocity.com/docs/streaming-analytics/troubleshooting/#apama_safe_mode), i.e. without loading any extension. In this case you have to delete the latest uploaded extension and restart the engine again.
+### Assign the roles
 
-![Monitoring](resources/images/monitoring-cep.png)
+1. Subscribe the microservice. In **Administration > Roles**, check that the three roles exist.
+2. Create or reuse user groups and assign the roles. For example, give viewers READ, release engineers CREATE, and application owners ADMIN.
+3. Test with one user per role before you remove old assignments.
 
-## Installation of plugin as community plugin
+### Platform roles the plugin needs
 
-> **NOTE**
-This solution consists of two parts:
-* the backend as a microservice, which can be found in the release section of the github project: [analytics-ext-service.zip
-](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases)
+The application roles protect the microservice API only. The plugin also works with the platform roles of the signed-in user:
 
-  If the microservice is not deployed you **can't** build customs extensions.
-* the web plugin that is installed using the Cumulocity Administration UI (Administration -> Extensions -> Analytics Extensions), see installation below:
+| Platform role | Used for |
+|---------------|----------|
+| `ROLE_CEP_MANAGEMENT_READ` and `ROLE_CEP_MANAGEMENT_ADMIN` | Show the **Extensions** menu entry. The plugin hides the entry unless the user has both roles. |
+| `ROLE_INVENTORY_ADMIN` | Upload, update, and delete extensions. The plugin writes the extension binaries directly to the inventory. |
+| `ROLE_OPTION_MANAGEMENT_ADMIN` | Save repository settings. The plugin writes them directly as tenant options. |
 
-The plugin is available as a community plugin and can be installed from the Administration -> Extensions -> Analytics Extensions:
+A user with `ROLE_INVENTORY_ADMIN` or `ROLE_OPTION_MANAGEMENT_ADMIN` can therefore change extensions and repositories in the plugin, whatever application role the user holds. The application roles restrict only the actions that use the microservice, such as building from a repository, browsing repository content, and reading the engine status. The migration guide describes this limit: [docs/MIGRATION-SECURITY-2026-10.md](docs/MIGRATION-SECURITY-2026-10.md).
+
+In browser-only mode, which applies when the microservice is not deployed, only the platform roles apply.
+
+### Roles of the microservice itself
+
+The microservice calls Cumulocity as its own service user. The manifest `analytics-service/cumulocity.json` requests these roles for it: `ROLE_OPTION_MANAGEMENT_READ`, `ROLE_OPTION_MANAGEMENT_ADMIN`, `ROLE_INVENTORY_ADMIN`, `ROLE_APPLICATION_MANAGEMENT_READ`, `ROLE_INVENTORY_READ`, `ROLE_INVENTORY_CREATE`, and `ROLE_CEP_MANAGEMENT_ADMIN`. Callers do not need these roles to use the microservice.
+
+## Installation
+
+**Requirement:** the tenant needs its own (per-tenant) Streaming Analytics engine. Extensions cannot be deployed on a shared multi-tenant Apama, so the solution does not work there.
+
+The solution consists of two parts:
+* **Backend microservice** `analytics-ext-service` (optional, but required to build custom extensions). Download `analytics-ext-service.zip` from the [releases](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases) and subscribe it as described in the [Cumulocity documentation](https://cumulocity.com/docs/standard-tenant/ecosystem/#managing-microservices).
+* **Web plugin**, available as a community plugin and installed in Administration > Extensions > Analytics Extensions:
 
 ![Plugin installation](resources/images/plugin-installation.png)
 
-## Build Instructions
+### Add the plugin to a standard application
 
-This guide will teach you how to add the modified Cumulocity standard application, e.g. DeviceManagement, Cockpit, ... to your tenant.
-* to upload the latest plugin release into your tenant, just go to the [Releases](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases) and download the analytics-extension.zip package.
-* login to your Cumulocity IoT Tenant, open Administration--Ecosystem--Extensions -> Add extension package
-* upload analytics-extension.zip
-* login to your Cumulocity IoT Tenant and clone Cumulocity standard application in  Administration--Applications--CHOOSE_STANDARD_APPLICATION_TO_CONE -> Clone.
-* to add the modified Cumulocity standard application click on Clone application. After that, select Upload web application and drop the pre-downloaded zip-folder into the field.
-* install plugin in cloned application
+1. Download `c8y-pkg-analytics-extension-<version>.zip` from the [releases](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases).
+2. In your tenant, open Administration > Ecosystem > Extensions > Add extension package and upload it.
+3. Clone the standard application, such as Streaming Analytics or Cockpit, under Administration > Ecosystem > Applications > Clone, if you have not done so yet.
+4. Install the plugin in the cloned application.
 
-Finally, you should see the new application in your App-Switcher.
+The new application then appears in the app switcher.
 
+## Build the plugin
 
-**Prerequisites to build plugin:**
-  
-* Git 
-* NodeJS (v18+ or v20+ recommended; release builds are currently built with `v18.19.0`)
-* NPM (Included with NodeJS)
+**Prerequisites:** Git, Node.js 22 (the release builds use Node.js 22), and npm.
 
-**Current Dependencies:**
-* Angular 20.3.0
-* Cumulocity 1023.82.4
-* TypeScript 5.9.2
-* RxJS 7.8.2
+**Main dependencies:** Angular 21, `@c8y/ngx-components` 1024.22, TypeScript 5.9, RxJS 7.8 (see [package.json](analytics-ui/package.json)).
 
-**Instructions**
+Set the target tenant URL, username, and password in your environment before you start.
 
-Make sure you set the environments url, username, password before starting.
-
-1. Clone the repository:
 ```
 git clone https://github.com/Cumulocity-IoT/cumulocity-analytics-management.git
+cd cumulocity-analytics-management/analytics-ui
+npm install
+npm start          # optional: local development server
+npm run build      # build the plugin
+npm run deploy     # deploy to the tenant
+npm run format     # optional: Prettier
+npm run lint       # optional: ESLint with auto-fix
 ```
-2. Change directory to analytics-ui:
-  ```cd cumulocity-analytics-management/analytics-ui```
-3. Install dependencies:
-  ```npm install``` 
-4. (Optional) Local development server:
-  ```npm start```
-5. Build the app:
-  ```npm run build```
-6. Deploy the app:
-  ```npm run deploy```
-7. (Optional) Format and lint code:
-  ```npm run format``` - Formats TypeScript files with Prettier
-  ```npm run lint``` - Runs ESLint with auto-fix
 
-## Analytics Builder Extension Backend
+## Backend microservice
 
- The microservice downloads the sample blocks from the configured repositories and builds an analytics extension as a zip file. This this zip file is downloaded locally. In an additional step it needs to be uploaded through UI, see [Upload custom extension](#upload-custom-extension).
- You can specify if the extension should be uploaded automatically or it should be downloaded by the browser UI.
- 
- The microservice is multi tenant ready.
+The microservice `analytics-ext-service` downloads the sample blocks from the configured repositories and builds an analytics extension as a zip file. You choose whether the microservice uploads the extension automatically or the browser downloads it. You must upload a downloaded file afterwards, see [Upload custom extension](#upload-custom-extension). The microservice supports multiple tenants. It requires the application roles described in [Access control](#access-control).
 
-## Prerequisites to build/deploy the microservice
-* Python 3.8+ 
-* Docker host/client 
-* [c8y-go-cli](https://goc8ycli.netlify.app) or c8y CLI
+### Prerequisites to build and deploy
+* Python 3.12 (the version the CI pipeline uses)
+* Docker host or client
+* [go-c8y-cli](https://goc8ycli.netlify.app) (`c8y`)
 
-## Local debugging using Vscode/Devcontainer
-To run and debug the microservice locally you an use Vscode and the .devcontainer/devcontainer.json configuration. To test with real c8y microservice credentials create an .env-admin (Administrative Credentials to fetch BootStrap Credentials) file in the analytics service directory and start the container (F1 -> Open in Open Folder in container). The get_service_creds.py fetch the credentials and create the .env file containing the bootstrap credentials. 
+### Local debugging with VS Code / Dev Container
+To run and debug the microservice locally, use VS Code with the `analytics-service/.devcontainer/devcontainer.json` configuration. To test with real microservice credentials, create an `.env-admin` file with administrative credentials in the analytics service directory. Then start the container (F1 > Open Folder in Container). The script `get_service_creds.py` fetches the bootstrap credentials and creates the `.env` file that contains them.
 
-To use your own credentials in the .env file comment the line `"postAttachCommand": "python3 .devcontainer/get_service_creds.py",` in devcontainer.json and create .env file with credentials of your liking. Env file format is:
+To use your own credentials, comment out the line `"postAttachCommand": "python3 .devcontainer/get_service_creds.py",` in `devcontainer.json` and create the `.env` file yourself. The file formats are:
 
 * Example .env-admin
 ```
@@ -207,9 +199,9 @@ C8Y_BOOTSTRAP_USER=servicebootstrap_analytics-ext-service
 C8Y_BOOTSTRAP_PASSWORD=<password>
 ```
 
-After the dev container has started you can debug flask-wrapper.py as a python file. 
+After the dev container has started, you can debug `src/app.py` as a Python file.
 
-To test the microservice you can issue the following curl command
+To test the microservice, run the following curl command:
 ```
 curl --location 'http://127.0.0.1:<container host port>/extension' \
 --header 'Content-Type: application/json' \
@@ -221,84 +213,69 @@ curl --location 'http://127.0.0.1:<container host port>/extension' \
 }'
 ```
 
-## Build/Deploy
+### Build and deploy
 
-To build the backend as a microservice `analytics-ext-service` follow these steps:
-* run script: 
+To build the backend as the microservice `analytics-ext-service`:
+* run the script:
 ```
 # cd analytics-service
-# ./build.sh analytics-ext-service VERSION 
+# ./build.sh VERSION
 ```
-* upload created image:
+* upload the created archive:
 ```
 # c8y microservices list --name analytics-ext-service | c8y microservices createBinary --file dist/analytics-ext-service.zip --timeout 360
 ```
-> **NOTE**
-For the first deployment you have to use:
+* or build and upload in one step with the active `c8y` session (creates the microservice on the first run, uploads a new version afterwards):
 ```
-# c8y microservices create --file dist/analytics-extension-service.zip --name analytics-extension-service --timeout 360
+# ./build.sh --push VERSION
+```
+> **Note:** for the first deployment, create the microservice instead:
+```
+# c8y microservices create --file dist/analytics-ext-service.zip --name analytics-ext-service --timeout 360
 ```
 
 ## Analytics Builder block SDK
 
-Custom blocks can be generated via the [Analytics Builder block sdk](https://github.com/Cumulocity-IoT/apama-analytics-builder-block-sdk). 
-Find additional information on how blocks can be developed. However in the release section is one example block included that can be used for test purposes.
+Custom blocks are developed with the [Analytics Builder block SDK](https://github.com/Cumulocity-IoT/apama-analytics-builder-block-sdk), which also documents how to write blocks. The release section includes an example block for testing. The block adds two inputs.
 
-The provided block is an example of the adding the two inputs.
-
-![Use Extension](resources/images/use-block-detail.png)
+![Example block](resources/images/block-example-detail.png)
 
 
 ## Troubleshooting
-> **Note**
-In order to check if an extension is deployed look for a relevant message in the log file of the analytics engine:
-`[correlator]  2023-12-04 12:29:43.752 INFO [139659199286272] - Applying extension "/config/extensions/Sample_AB_Extension.zip"`
 
-The log file can be accessed: Administration> Ecosystem>Microservices>apama-ctrl-1c-4g>Logs
-
-
-## Repository Layout
-
-Two layouts are proposed to build an extension from a github repository / folder are as follows:
-
-1. Directory is Extension
-This is the preferred because of its simplicity.
-
-Mechanism: 
-* The extension builder inspects the top-level items in the configured repository path.
-
-* If an item is a .mon file (e.g., Difference.mon), a single-file extension is created from just that file.
-
-* If an item is a directory (e.g., Python), an extension is created by packaging all the content within that directory (including subdirectories like venv).
-
-User UI: 
-* The user sees a list of names for each top-level .mon file and top-level directory (e.g., "Difference", "Offset", "Python"). Only one item (either directory or *.mon file) can be selected.
-
-Key Benefit: Retains simple behavior for existing single-file blocks while easily supporting complex blocks that require multiple files and/or directories (like a Python environment).
-
-2. Configuration File `extensions.yaml`
-This layout uses a dedicated configuration file to define the extension's contents explicitly.
-
-Mechanism: 
-* The builder recursively inspects the directory for a specific configuration file `extensions.yaml`.
-
-* If the file exists, the builder reads it for the extension's metadata and a list of files/contents to include. Multiple *.mon files can be selected.
-
-* If no config file is present, it defaults to listing simple .mon files as before.
-
-User UI: 
-* If the config file is present, the UI should read it and only show the top-level keys defined in the file, not the embedded files or directories.
-
-Key Benefit: Highly flexible, allowing for specifying dependent bundles and explicit control over included content. (However, this was abandoned in favor of the simpler Directory is Extension approach).
+* **Is an extension deployed?** Look for a message like the following in the analytics engine log (Administration > Ecosystem > Microservices > apama-ctrl-1c-4g > Logs):
+  `[correlator]  2023-12-04 12:29:43.752 INFO [139659199286272] - Applying extension "/config/extensions/Sample_AB_Extension.zip"`
+* **No extension is loaded after an upload:** the engine is probably in [Safe Mode](#safe-mode); delete the suspected extension and restart.
+* **Repository list is empty with a 401 error:** configure a personal access token, see [Sample repositories](#sample-repositories-and-building-custom-extensions). **Repository list is empty without an error:** make sure a repository is configured in the **Repositories** drawer.
+* **Cannot build extensions:** check that the backend microservice is deployed, see [Backend service](#backend-service).
 
 
-**NOTE:** 
-* This solution requires an additional microservice. The microservice `analytics-ext-service.zip` can be found in the [release section](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases) of the github project. Instruction how to the deploy the microservice can be found in the [documentation](https://cumulocity.com/docs/standard-tenant/ecosystem/#managing-microservices).
-* The solution was re branded. If you still want to use previous releases ( < 2.5.0) you can find them in the [release section](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases).
+## Repository layout for building extensions
+
+The extension builder supports two layouts for a GitHub repository path. The **Extension Builder Layouts** dialog on the **Block library** tab describes them in the plugin.
+
+### Directory is extension
+
+The builder reads the top-level items of the configured repository path:
+* A `.mon` file, such as `Difference.mon`, becomes a single-file extension.
+* A directory, such as `Python`, becomes an extension that contains everything in the directory, including subdirectories such as `venv`.
+
+The grid lists each top-level `.mon` file and directory. You can select several items. The builder combines all selected items into one extension.
+
+### Configuration file `extensions.yaml`
+
+A file named `extensions.yaml` among the top-level items defines the extension contents explicitly:
+* The file defines named sections. Each section lists the files to include, and the files are not limited to `.mon`.
+* The grid shows only the section names. You can select several sections and build them in one request.
+* The builder does not find the file in a subdirectory.
+* Without the file, the builder uses the directory layout.
+
+Building from either layout requires the [backend microservice](#backend-microservice).
+
+> **Note:** the solution was renamed. Releases before 2.5.0 are still available in the [release section](https://github.com/Cumulocity-IoT/cumulocity-analytics-management/releases).
 
 ------------------------------
 
-These tools are provided as-is and without warranty or support. They do not constitute part of the Cumulocity product. Users are free to use, fork and modify them, subject to the license agreement. While Cumulocity welcomes contributions, we cannot guarantee to include every contribution in the master project.
-_____________________
+We provide these tools as-is, without warranty or support. They are not part of the Cumulocity product. You can use, fork, and modify them under the license agreement. We welcome contributions, but we cannot guarantee to include every contribution in the main project.
 
-For more information you can Ask a Question in the [techcommunity cumulocity](https://techcommunity.cumulocity.com/).
+For more information, ask a question in the [Cumulocity tech community](https://techcommunity.cumulocity.com/).

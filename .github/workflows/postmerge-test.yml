@@ -1,0 +1,73 @@
+# Black-box tests against a deployed component (tests-blackbox/).
+# Skeleton for the PostMerge and Staging test jobs. It runs against an existing tenant given by
+# secrets. The CICD team's PostMerge environment will replace the manual inputs.
+#
+# TODO after CICD onboarding:
+#   1. Create the test tenant and a user with ROLE_ANALYTICS_MANAGEMENT_ADMIN, ROLE_CEP_MANAGEMENT_ADMIN
+#      and ROLE_CEP_MANAGEMENT_READ in the PostMerge environment.
+#   2. Request Apama in that environment and subscribe the per-tenant Apama to the test tenant.
+#   3. Deploy the component with the Helm chart (helm/) and wait for the deployer Job to finish.
+#   4. Run again with "apama_contract_only" in the apama PostMerge environment.
+
+name: PostMerge and Staging tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      read_only:
+        description: Run only the tests that do not change data on the tenant
+        type: boolean
+        default: true
+      apama_contract_only:
+        description: Run only the Apama API contract tests
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blackbox-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  blackbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BLACKBOX_BASEURL: ${{ secrets.BLACKBOX_BASEURL }}
+      BLACKBOX_TENANT: ${{ secrets.BLACKBOX_TENANT }}
+      BLACKBOX_USER: ${{ secrets.BLACKBOX_USER }}
+      BLACKBOX_PASSWORD: ${{ secrets.BLACKBOX_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: tests-blackbox/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r tests-blackbox/requirements.txt
+
+      - name: Run black-box tests
+        working-directory: tests-blackbox
+        env:
+          READ_ONLY: ${{ inputs.read_only }}
+          CONTRACT_ONLY: ${{ inputs.apama_contract_only }}
+        run: |
+          ARGS=(-v --junitxml=results.xml)
+          if [ "$CONTRACT_ONLY" = "true" ]; then ARGS+=(-m apama_contract)
+          elif [ "$READ_ONLY" = "true" ]; then ARGS+=(-m "not mutating"); fi
+          pytest "${ARGS[@]}"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackbox-results
+          path: tests-blackbox/results.xml
+          retention-days: 7
