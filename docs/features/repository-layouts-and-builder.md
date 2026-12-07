@@ -2,7 +2,7 @@
 
 Two layouts of GitHub repositories are supported as the source of an extension: a repository where each top-level `.mon` file or directory is an extension (or part of one), and a repository that describes its extensions in an `extensions.yaml` file. This page explains how the layouts are detected, how the extension zip is produced in the browser and in the backend, and what ends up inside it.
 
-Related pages: [add-extension-wizard.md](add-extension-wizard.md), [block-library.md](block-library.md), [backend-and-browser-mode.md](backend-and-browser-mode.md), [repository-configuration.md](repository-configuration.md), [extension-naming-versioning.md](extension-naming-versioning.md). The API-level description is [../api/repository-layouts.md](../api/repository-layouts.md); the in-app help text must stay in line with it.
+Related pages: [install-extension-wizard.md](install-extension-wizard.md), [block-library.md](block-library.md), [backend-and-browser-mode.md](backend-and-browser-mode.md), [repository-configuration.md](repository-configuration.md), [extension-naming-versioning.md](extension-naming-versioning.md). The API-level description is [../api/repository-layouts.md](../api/repository-layouts.md); the in-app help text must stay in line with it.
 
 ---
 

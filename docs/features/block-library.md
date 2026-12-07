@@ -1,8 +1,8 @@
 # Block library
 
-The Block library tab lets a user browse the blocks of one configured GitHub repository, see which of them are already installed, and start the add-extension wizard with the blocks they ticked. It is the second tab, between Extensions and Installed blocks.
+The Block library tab lets a user browse the blocks of one configured GitHub repository, see which of them are already installed, and start the install-extension wizard with the blocks they ticked. It is the second tab, between Extensions and Installed blocks.
 
-Related pages: [add-extension-wizard.md](add-extension-wizard.md), [repository-configuration.md](repository-configuration.md), [repository-layouts-and-builder.md](repository-layouts-and-builder.md), [installed-blocks.md](installed-blocks.md), [backend-and-browser-mode.md](backend-and-browser-mode.md).
+Related pages: [install-extension-wizard.md](install-extension-wizard.md), [repository-configuration.md](repository-configuration.md), [repository-layouts-and-builder.md](repository-layouts-and-builder.md), [installed-blocks.md](installed-blocks.md), [backend-and-browser-mode.md](backend-and-browser-mode.md).
 
 ---
 
@@ -21,13 +21,13 @@ Each row has a name, a type, an installed mark and the repository name.
 
 **Installed items are marked.** A file is installed when any block it defines is deployed in the engine, or when a deployed extension contains a file of that name. A section is installed when every `.mon` file it lists is part of a deployed extension. A section without a `.mon` file is never installed. A file that defines no block (for example a shared event definition) is therefore marked through the deployed file names.
 
-**Hide installed.** A switch hides installed rows. It acts on the list that is already loaded and does not call GitHub again.
+**Hide loaded.** A switch hides loaded rows (blocks the engine already has). It acts on the list that is already loaded and does not call GitHub again.
 
 **Filtering.** Columns can be filtered in the grid (file, type, installed, repository name).
 
-**Tick rows to start a build.** The grid has checkboxes. The **Add extension** button shows how many rows are ticked. With rows ticked, the button opens the wizard as a build from the shown repository with these rows chosen (see [add-extension-wizard.md](add-extension-wizard.md)). Without a selection it opens the wizard at its first step. The selection is forgotten when the user switches repository and after an extension was added.
+**Tick rows to start a build.** The grid has checkboxes. The **Install extension** button shows how many rows are ticked. With rows ticked, the button opens the wizard as a build from the shown repository with these rows chosen (see [install-extension-wizard.md](install-extension-wizard.md)). Without a selection it opens the wizard at its first step. The selection is forgotten when the user switches repository and after an extension was added. The selection banner also offers **Install extension**, so the user can start the build without leaving the ticked rows. Rows of blocks that are already installed cannot be ticked: their checkbox is disabled, and "select all" skips them.
 
-**Search by name.** A search box in the action bar narrows the rows to the items whose name contains the typed text, ignoring case. Clearing it shows all rows again. The search works on top of the repository choice and the "Hide installed" switch, and the grid title and repository column do not change while the user types.
+**Search by name.** A search box in the action bar narrows the rows to the items whose name contains the typed text, ignoring case. Clearing it shows all rows again. The search works on top of the repository choice and the "Hide loaded" switch, and the grid title and repository column do not change while the user types.
 
 **View source.** A file row has a "View Source" action that opens the file content in an editor dialog. If the content cannot be loaded, the user gets an alert and an empty editor.
 
@@ -45,7 +45,7 @@ Each row has a name, a type, an installed mark and the repository name.
 
 ## Implementation
 
-[repository-block-grid.component.ts](../../analytics-ui/src/repository/list/repository-block-grid.component.ts) (`a17t-repository-block-grid`, route `repository`) is built on the Cumulocity `c8y-data-grid` with `[selectable]="true"`. The action bar items (repository select, hide-installed switch, Repositories, Add extension, Reload, backend warning, help) are `c8y-action-bar-item` entries with priorities that set their order.
+[repository-block-grid.component.ts](../../analytics-ui/src/repository/list/repository-block-grid.component.ts) (`a17t-repository-block-grid`, route `repository`) is built on the Cumulocity `c8y-data-grid` with `[selectable]="true"`. The action bar items (repository select, hide-installed switch, Repositories, Install extension, Reload, backend warning, help) are `c8y-action-bar-item` entries with priorities that set their order.
 
 ### Data flow
 
@@ -69,7 +69,7 @@ Row ids are `<repositoryId>::<url>`. They are specific to the repository and fil
 ### Page state worth knowing
 
 - The title badge is drawn with a CSS custom property on the grid wrapper, because the grid title is plain text. The name is escaped (backslashes, quotes, line breaks) before it goes into the CSS string.
-- `selectedItemIds` is set by the grid's `itemsSelect` event. `addExtension()` passes `{ repositoryId, selectedIds }` only when something is ticked and a repository is chosen.
+- `selectedItemIds` is set by the grid's `itemsSelect` event. `installExtension()` passes `{ repositoryId, selectedIds }` only when something is ticked and a repository is chosen.
 - The backend status comes from `AnalyticsService.isBackendServiceDeployed()`, cached per session. `recheckBackend()` calls `recheckBackendServiceDeployed()`, which drops the cache and the mode-dependent caches and probes again.
 - The page runs without zone.js in some shells, so it calls `markForCheck` after async updates.
 

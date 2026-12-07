@@ -32,3 +32,11 @@ button[title='Reload'] {
   line-height: 1.3;
   vertical-align: baseline;
 }
+
+/* Already installed blocks cannot be chosen: disable the selection checkbox of their row
+   (not the checkbox in the Installed cell itself, which holds the marker). */
+.repository-grid tr:has(.block-installed) td:not(:has(.block-installed)) .c8y-checkbox,
+.repository-grid .row:has(.block-installed) div:not(:has(.block-installed)) > .c8y-checkbox {
+  opacity: 0.4;
+  pointer-events: none;
+}

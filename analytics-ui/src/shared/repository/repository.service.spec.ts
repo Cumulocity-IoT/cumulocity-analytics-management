@@ -302,7 +302,7 @@ describe('RepositoryService', () => {
       expect(items.getItemsForRepositories.calls.mostRecent().args[1]).toEqual([]);
     });
 
-    it('reloads with the new flag when the "hide installed" filter changes', async () => {
+    it('reloads with the new flag when the "hide loaded" filter changes', async () => {
       items.filterRepositoryItems.and.callFake(list => list);
       const emissions: RepositoryItem[][] = [];
       const sub = service.getRepositoryItems().subscribe(v => emissions.push(v));

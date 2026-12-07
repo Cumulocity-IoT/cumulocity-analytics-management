@@ -227,14 +227,50 @@ describe('ExtensionWizardComponent', () => {
       expect(component.visibleItems().map(i => i.name)).toEqual(['Installed']);
     });
 
-    it('suggests the first selected name, without the .mon suffix, and needs a name', async () => {
+    it('suggests the block name for a single block and needs a name', async () => {
       await toContent();
       component.toggleItem(component.items()[0], true);
       component.next();
+      await flush();
       expect(component.step()).toBe('details');
       expect(component.name()).toBe('Good');
       component.name.set('  ');
       expect(component.canContinue()).toBeFalse();
+    });
+
+    describe('with several blocks or a taken name', () => {
+      const chooseAll = async () => {
+        repositories.getRepositoryItemsAnalyzedFor.and.returnValue(
+          of([item('Good'), item('Better')])
+        );
+        await toContent();
+        component.items().forEach(i => component.toggleItem(i, true));
+        component.next();
+        await flush();
+      };
+
+      it('suggests custom-blocks-1', async () => {
+        await chooseAll();
+        expect(component.name()).toBe('custom-blocks-1');
+      });
+
+      it('suggests the first custom-blocks-N that no installed extension uses', async () => {
+        analytics.getExtensionsFromInventory.and.resolveTo([
+          { name: 'custom-blocks-1' },
+          { name: 'Custom-Blocks-2.zip' }
+        ] as any);
+        await chooseAll();
+        expect(component.name()).toBe('custom-blocks-3');
+      });
+
+      it('falls back to custom-blocks-N when the single block name is an installed extension', async () => {
+        analytics.getExtensionsFromInventory.and.resolveTo([{ name: 'good' }] as any);
+        await toContent();
+        component.toggleItem(component.items()[0], true);
+        component.next();
+        await flush();
+        expect(component.name()).toBe('custom-blocks-1');
+      });
     });
 
     it('creates the extension from the selected files and reports success', async () => {

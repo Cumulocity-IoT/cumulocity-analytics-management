@@ -13,7 +13,7 @@ export interface ExtensionWizardOptions {
   selectedIds?: string[];
 }
 
-/** Opens the "Add extension" wizard in a bottom drawer. */
+/** Opens the "Install extension" wizard in a bottom drawer. */
 @Injectable({ providedIn: 'root' })
 export class ExtensionWizardService {
   private readonly drawerService = inject(BottomDrawerService);

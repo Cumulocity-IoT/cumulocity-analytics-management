@@ -1,6 +1,6 @@
 # Extension upload
 
-The upload component takes one zip file from the user, works out the extension's name and version, reads what the package contains, and stores it as an extension. If an extension of that name is already installed, it is replaced after the user confirms. It is used by the **Update** action on an extension card and by the upload step of the [add extension wizard](add-extension-wizard.md).
+The upload component takes one zip file from the user, works out the extension's name and version, reads what the package contains, and stores it as an extension. If an extension of that name is already installed, it is replaced after the user confirms. It is used by the **Update** action on an extension card and by the upload step of the [install extension wizard](install-extension-wizard.md).
 
 See [extension-naming-versioning.md](extension-naming-versioning.md) for the name rules and [extensions-management.md](extensions-management.md) for the page that triggers it.
 

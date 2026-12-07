@@ -2,7 +2,7 @@
 
 The Repositories drawer on the Block library tab lets an administrator manage the GitHub repositories that blocks and releases come from: add, edit, test and delete repositories, and set an access token per repository or one global token.
 
-Related pages: [block-library.md](block-library.md), [add-extension-wizard.md](add-extension-wizard.md), [repository-layouts-and-builder.md](repository-layouts-and-builder.md), [roles-and-security.md](roles-and-security.md), [backend-and-browser-mode.md](backend-and-browser-mode.md).
+Related pages: [block-library.md](block-library.md), [install-extension-wizard.md](install-extension-wizard.md), [repository-layouts-and-builder.md](repository-layouts-and-builder.md), [roles-and-security.md](roles-and-security.md), [backend-and-browser-mode.md](backend-and-browser-mode.md).
 
 ---
 

@@ -34,6 +34,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   ActionControl,
+  BulkActionControl,
   AlertService,
   Column,
   ColumnDataType,
@@ -43,7 +44,6 @@ import {
 } from '@c8y/ngx-components';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import {
-  BooleanRendererComponent,
   Repository,
   RepositoryItem,
   RepositoryService,
@@ -63,6 +63,7 @@ import {
 } from 'rxjs';
 import { catchError, of } from 'rxjs';
 import { ExtensionWizardService } from '../wizard/extension-wizard.service';
+import { InstalledRendererComponent } from '../../shared/component/installed-renderer.component';
 import { LabelRendererComponent } from '../../shared/component/label-renderer.component';
 import { RepositoriesDrawerComponent } from '../drawer/repositories-drawer.component';
 import { EditorModalComponent } from '../editor/editor-modal.component';
@@ -103,6 +104,8 @@ export class RepositoryBlockGridComponent implements OnInit {
   repositoryItems!: RepositoryItem[];
 
   actionControls: ActionControl[] = [];
+  /** Shown in the selection banner once rows are ticked. */
+  bulkActionControls: BulkActionControl[] = [];
 
   /** The repository name shown as a badge after the grid title; null when items come from several. */
   titleRepository: string | null = null;
@@ -133,12 +136,12 @@ export class RepositoryBlockGridComponent implements OnInit {
     },
     {
       name: 'installed',
-      header: 'Installed',
+      header: 'Loaded/Installed',
       path: 'installed',
       dataType: ColumnDataType.Icon,
       filterable: true,
       visible: true,
-      cellRendererComponent: BooleanRendererComponent
+      cellRendererComponent: InstalledRendererComponent
     },
     {
       name: 'repositoryName',
@@ -219,6 +222,13 @@ export class RepositoryBlockGridComponent implements OnInit {
       icon: 'document-with-code',
       showIf: item => item['type'] == 'file',
       callback: this.viewMonitor.bind(this)
+    });
+
+    this.bulkActionControls.push({
+      text: gettext('Install extension'),
+      type: 'INSTALL',
+      icon: 'plus-circle',
+      callback: () => this.installExtension()
     });
 
     this.initializeActiveRepository();
@@ -335,10 +345,15 @@ export class RepositoryBlockGridComponent implements OnInit {
   selectedItemIds: string[] = [];
 
   onItemsSelect(ids: string[]): void {
-    this.selectedItemIds = ids;
+    // Installed blocks cannot be chosen (the grid CSS disables their checkbox); this also
+    // drops them when "select all" ticks every row.
+    const installed = new Set(
+      (this.repositoryItems ?? []).filter(item => item.installed).map(item => String(item.id))
+    );
+    this.selectedItemIds = ids.filter(id => !installed.has(String(id)));
   }
 
-  addExtension(): void {
+  installExtension(): void {
     const options =
       this.selectedItemIds.length > 0 && this.selectedRepositoryId
         ? { repositoryId: this.selectedRepositoryId, selectedIds: this.selectedItemIds }

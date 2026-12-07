@@ -50,7 +50,7 @@ src/
     ├── model/                      # analytics.model, apama-block-metadata
     ├── util/                       # utils, analytics.constants (routes, labels)
     ├── component/                  # reusable components, cell renderers, Formly fields
-    └── wizard/                     # add-extension wizard
+    └── wizard/                     # install-extension wizard
 ```
 
 ---
@@ -94,9 +94,9 @@ The microservice is reached through `/service/analytics-ext-service/...`.
 - **Backend service not deployed** warning button (click to check again), shown only while the microservice `analytics-ext-service` is not deployed.
   The backend is used automatically whenever it is deployed and responding.
 - **Repository** drop-down: lists every configured repository. The grid shows the blocks of the chosen repository only. The first repository is chosen on first load. Repositories have no enabled or disabled state; an `enabled` value stored by an older version is ignored.
-- **Hide installed** switch, **Add extension**, **Repositories** drawer, and **Reload**.
+- **Hide loaded** switch, **Install extension**, **Repositories** drawer, and **Reload**.
 
-The page is for browsing one repository, which the grid title says ("Browse blocks from …"). Tick rows to choose blocks: **Add extension** then opens the wizard as a build from that repository, with those blocks chosen, at the name step (a count on the button shows how many are ticked). Blocks that cannot be built are left out and the content step stays open. Without a selection **Add extension** opens the wizard (see below).
+The page is for browsing one repository, which the grid title says ("Browse blocks from …"). Tick rows to choose blocks: **Install extension** then opens the wizard as a build from that repository, with those blocks chosen, at the name step (a count on the button shows how many are ticked). Blocks that cannot be built are left out and the content step stays open. Without a selection **Install extension** opens the wizard (see below).
 
 ### Extension names and versions
 
@@ -106,7 +106,7 @@ installed one: the upload asks to update it, and a release deployment says what 
 `splitExtensionVersion()` in the UI and `split_extension_version()` in `analytics-service`. The engine registers the
 blocks under the versioned name, so the UI looks the extension up under both.
 
-### Add extension wizard
+### Install extension wizard
 
 `ExtensionWizardComponent` opens in a Cumulocity bottom drawer through `ExtensionWizardService.open()` (`BottomDrawerService`). The drawer has a header with the `c8y-stepper` steps, a scrolling body (`c8y-wizard-list-nav` choices, `c8y-form-group` forms) and a footer with Cancel, Back and Next. It is the single way to add an extension. The
 **Extensions** and **Block library** tabs both open it. The first step chooses the path:

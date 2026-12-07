@@ -316,15 +316,52 @@ export class ExtensionWizardComponent implements OnInit {
     }
     this.selectedIds.set(chosen);
     if (chosen.size > 0 && chosen.size === wanted.size) {
-      this.suggestName();
+      await this.suggestName();
       const details = this.steps().indexOf('details');
       this.stepIndex.set(details >= 0 ? details : this.steps().indexOf('review'));
     }
   }
 
-  private suggestName(): void {
+  /**
+   * Prefills the name: with exactly one block chosen, the block's name (without `.mon`);
+   * otherwise, or when that name is already an installed extension, the first free
+   * `custom-blocks-N` (N = 1, 2, ...).
+   */
+  private async suggestName(): Promise<void> {
+    if (this.name()) {
+      return;
+    }
+    let taken = new Set<string>();
+    try {
+      const installed = await this.analyticsService.getExtensionsFromInventory();
+      taken = new Set(
+        installed.map(ext =>
+          String(ext['name'] ?? '')
+            .replace(/\.zip$/i, '')
+            .toLowerCase()
+        )
+      );
+    } catch (error) {
+      console.error(
+        '[ExtensionWizardComponent] Could not look up the installed extensions:',
+        error
+      );
+    }
+    const chosen = this.selectedItems();
+    const single = chosen.length === 1 ? chosen[0].name.replace(/\.mon$/i, '') : '';
+    if (single && !taken.has(single.toLowerCase())) {
+      if (!this.name()) {
+        this.name.set(single);
+      }
+      return;
+    }
+    let n = 1;
+    while (taken.has(`custom-blocks-${n}`)) {
+      n++;
+    }
+    // The user may have typed a name while the lookup was running.
     if (!this.name()) {
-      this.name.set(this.selectedItems()[0]?.name.replace(/\.mon$/i, '') ?? '');
+      this.name.set(`custom-blocks-${n}`);
     }
   }
 
@@ -364,7 +401,7 @@ export class ExtensionWizardComponent implements OnInit {
     } else if (step === 'repository' && upcoming === 'release') {
       void this.loadReleases();
     } else if (step === 'content' && upcoming === 'details') {
-      this.suggestName();
+      void this.suggestName();
     } else if (upcoming === 'review' && this.source() === 'release') {
       void this.loadInstalledExtension();
     } else if (upcoming === 'result') {

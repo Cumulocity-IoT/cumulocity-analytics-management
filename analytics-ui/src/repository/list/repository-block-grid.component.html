@@ -80,7 +80,7 @@
       [(ngModel)]="hideInstalled"
       (change)="updateFilter()"
     />
-    <span></span> {{ 'Hide installed' | translate }}
+    <span></span> {{ 'Hide loaded' | translate }}
   </label>
 </c8y-action-bar-item>
 
@@ -104,12 +104,12 @@
 >
   <button
     class="btn btn-link"
-    title="{{ 'Add extension' | translate }}"
-    data-cy="repo-add-extension"
-    (click)="addExtension()"
+    title="{{ 'Install extension' | translate }}"
+    data-cy="repo-install-extension"
+    (click)="installExtension()"
   >
     <i c8yIcon="plus-circle"></i>
-    {{ 'Add extension' | translate }}
+    {{ 'Install extension' | translate }}
     @if (selectedItemIds.length > 0) {
       <span class="badge badge-primary m-l-4">{{ selectedItemIds.length }}</span>
     }
@@ -172,6 +172,7 @@
         [selectable]="true"
         (itemsSelect)="onItemsSelect($event)"
         [actionControls]="actionControls"
+        [bulkActionControls]="bulkActionControls"
       >
         <c8y-ui-empty-state
           [icon]="'cog'"

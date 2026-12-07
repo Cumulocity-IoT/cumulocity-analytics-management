@@ -324,12 +324,12 @@ describe('ExtensionGridComponent', () => {
       expect(console.error).toHaveBeenCalled();
     });
 
-    it('addExtension() opens the wizard and reloads only when an extension was added', () => {
+    it('installExtension() opens the wizard and reloads only when an extension was added', () => {
       const closed = new Subject<boolean>();
       wizard.open.and.returnValue(closed);
       const reload = spyOn(component, 'reload');
 
-      component.addExtension();
+      component.installExtension();
       closed.next(false);
       expect(reload).not.toHaveBeenCalled();
       closed.next(true);

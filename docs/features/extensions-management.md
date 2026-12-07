@@ -1,6 +1,6 @@
 # Extensions management
 
-The **Extensions** tab lists the extensions installed on the tenant and shows, for each one, whether the Streaming Analytics engine has loaded it. From a card the user opens the details page, rebuilds, downloads, updates or deletes the extension, or starts the [add extension wizard](add-extension-wizard.md).
+The **Extensions** tab lists the extensions installed on the tenant and shows, for each one, whether the Streaming Analytics engine has loaded it. From a card the user opens the details page, rebuilds, downloads, updates or deletes the extension, or starts the [install extension wizard](install-extension-wizard.md).
 
 An extension is a zip file stored in the Cumulocity inventory. It becomes active only after the engine restarts. See also [extension-upload.md](extension-upload.md), [extension-naming-versioning.md](extension-naming-versioning.md), [installed-blocks.md](installed-blocks.md) and [engine-status-and-restart.md](engine-status-and-restart.md).
 
@@ -16,7 +16,7 @@ An extension is a zip file stored in the Cumulocity inventory. It becomes active
 - **Loaded means the engine reports the extension.** A freshly added or updated extension shows Not loaded until the engine has restarted. The page offers "Restart to deploy extension" for that.
 - **Loaded is recognized for versioned and unversioned engine names alike.** An extension stored as `Abs` is shown as loaded when the engine registered it as `Abs-1.0.1`. See [extension-naming-versioning.md](extension-naming-versioning.md).
 - **While the engine is down or restarting, no extension list is shown**, only a message that the engine is unavailable and a loading indicator. The list never flashes an empty state while it is still being fetched.
-- **An empty tenant shows an empty state** with an "Add extension" button.
+- **An empty tenant shows an empty state** with an "Install extension" button.
 - **In safe mode nothing is loaded.** A warning banner explains this, every card shows Not loaded with zero blocks, and the extension changed last (if within 24 hours) is marked as the suspected cause with a Delete shortcut.
 - **Card actions**: Details, Rebuild, Download, Delete, Update.
   - **Details** is available only for an extension that has build information.
@@ -38,7 +38,7 @@ An extension is a zip file stored in the Cumulocity inventory. It becomes active
 
 | Part | Where | Role |
 |---|---|---|
-| `ExtensionGridComponent` | [extension-grid.component.ts](../../analytics-ui/src/manage/extension-grid.component.ts) | The page: engine status, safe mode, load and retry, action bar (Add extension, Restart, Refresh) |
+| `ExtensionGridComponent` | [extension-grid.component.ts](../../analytics-ui/src/manage/extension-grid.component.ts) | The page: engine status, safe mode, load and retry, action bar (Install extension, Restart, Refresh) |
 | `ExtensionCardComponent` | [extension-card.component.ts](../../analytics-ui/src/manage/extension-card.component.ts) | One card and its actions: details, rebuild, download, delete, update |
 | `ExtensionDetailsComponent` | [extension-details.component.ts](../../analytics-ui/src/manage/extension-details.component.ts) | Split view with the sections `blocks`, `files`, `build` |
 | Resolvers | [resolvers.ts](../../analytics-ui/src/manage/resolvers.ts) | `backendResolver` (is the backend usable), `extensionResolver` (engine's view of one extension) |

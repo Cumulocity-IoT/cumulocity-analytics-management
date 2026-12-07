@@ -25,7 +25,7 @@ cumulocity-analytics-management/
 │   │   ├── block/                # Block grid components
 │   │   ├── manage/               # Extension management UI
 │   │   ├── repository/           # Repository management
-│   │   │   ├── wizard/           # Add extension wizard
+│   │   │   ├── wizard/           # Install extension wizard
 │   │   │   ├── editor/           # EPL code editor
 │   │   │   └── list/             # Extension listing
 │   │   └── shared/               # Shared services and utilities
@@ -166,7 +166,7 @@ npm run start:cockpit           # Serve with Cockpit shell
 
 1. **Upload extension through UI:**
    - Navigate to Manage Extensions
-   - Click "Add extension"
+   - Click "Install extension"
    - Upload test .zip file
    - Restart Streaming Analytics engine
    - Verify blocks appear in Analytics Builder

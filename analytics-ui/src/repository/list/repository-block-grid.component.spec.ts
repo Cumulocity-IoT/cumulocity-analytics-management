@@ -237,7 +237,7 @@ describe('RepositoryBlockGridComponent', () => {
       expect(component.loading).toBeFalse();
     });
 
-    it('updateFilter hands the "hide installed" flag to the service', async () => {
+    it('updateFilter hands the "hide loaded" flag to the service', async () => {
       component.hideInstalled = true;
       await component.updateFilter();
       expect(repositories.updateHideInstalledFilter).toHaveBeenCalledWith(true);
@@ -261,14 +261,14 @@ describe('RepositoryBlockGridComponent', () => {
       await create();
       wizard.open.and.returnValue(new Subject<boolean>());
       component.onItemsSelect(['A', 'B']);
-      component.addExtension();
+      component.installExtension();
       expect(wizard.open).toHaveBeenCalledWith({ repositoryId: 'a', selectedIds: ['A', 'B'] });
     });
 
     it('starts the plain wizard when nothing is ticked', async () => {
       await create();
       wizard.open.and.returnValue(new Subject<boolean>());
-      component.addExtension();
+      component.installExtension();
       expect(wizard.open).toHaveBeenCalledWith(undefined);
     });
 
@@ -281,15 +281,15 @@ describe('RepositoryBlockGridComponent', () => {
       const closed = new Subject<boolean>();
       wizard.open.and.returnValue(closed);
       component.onItemsSelect(['B']);
-      component.addExtension();
+      component.installExtension();
       closed.next(true);
       expect(component.selectedItemIds).toEqual([]);
     });
 
-    it('opens the add-extension wizard and reloads the items only when one was added', () => {
+    it('opens the install-extension wizard and reloads the items only when one was added', () => {
       const closed = new Subject<boolean>();
       wizard.open.and.returnValue(closed);
-      component.addExtension();
+      component.installExtension();
       closed.next(false);
       expect(repositories.reload).not.toHaveBeenCalled();
       closed.next(true);

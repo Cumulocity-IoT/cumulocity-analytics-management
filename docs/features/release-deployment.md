@@ -1,8 +1,8 @@
 # Release deployment
 
-Deploying an extension that was already built and published as a GitHub release asset. The user picks a repository, a release and a zip asset in the add extension wizard, and the extension lands in the tenant under a version-free name. With the backend service the whole transfer runs server-side. Without it the user moves the file by hand.
+Deploying an extension that was already built and published as a GitHub release asset. The user picks a repository, a release and a zip asset in the install extension wizard, and the extension lands in the tenant under a version-free name. With the backend service the whole transfer runs server-side. Without it the user moves the file by hand.
 
-See also: [add-extension-wizard.md](add-extension-wizard.md), [extension-naming-versioning.md](extension-naming-versioning.md), [extension-upload.md](extension-upload.md), [backend-and-browser-mode.md](backend-and-browser-mode.md), [roles-and-security.md](roles-and-security.md), [engine-status-and-restart.md](engine-status-and-restart.md).
+See also: [install-extension-wizard.md](install-extension-wizard.md), [extension-naming-versioning.md](extension-naming-versioning.md), [extension-upload.md](extension-upload.md), [backend-and-browser-mode.md](backend-and-browser-mode.md), [roles-and-security.md](roles-and-security.md), [engine-status-and-restart.md](engine-status-and-restart.md).
 
 ---
 

@@ -20,7 +20,7 @@ The requirements outlive any given implementation and are what you check a chang
 | Page | Covers |
 |---|---|
 | [extensions-management.md](extensions-management.md) | The Extensions tab: grid and cards, details page, build information, update, delete, loaded status |
-| [add-extension-wizard.md](add-extension-wizard.md) | The wizard in the bottom drawer: release, build or upload, steps, content rules, review, optional restart |
+| [install-extension-wizard.md](install-extension-wizard.md) | The wizard in the bottom drawer: release, build or upload, steps, content rules, review, optional restart |
 | [extension-upload.md](extension-upload.md) | Uploading a zip: name resolution, add and update, replacement |
 | [extension-naming-versioning.md](extension-naming-versioning.md) | Name versus version, where the version is stored, replacement by name |
 | [installed-blocks.md](installed-blocks.md) | The Installed blocks tab: blocks of the engine, category, custom flag, owning extension |
@@ -29,7 +29,7 @@ The requirements outlive any given implementation and are what you check a chang
 
 | Page | Covers |
 |---|---|
-| [block-library.md](block-library.md) | The Block library tab: repository dropdown, hide installed, selecting rows to start the wizard |
+| [block-library.md](block-library.md) | The Block library tab: repository dropdown, hide loaded, selecting rows to start the wizard |
 | [repository-configuration.md](repository-configuration.md) | The Repositories drawer: configured GitHub repositories, access tokens, tenant options |
 | [repository-layouts-and-builder.md](repository-layouts-and-builder.md) | Directory layout and `extensions.yaml` sections, how the extension zip is built in the browser and in the service |
 | [release-deployment.md](release-deployment.md) | Deploying a GitHub release asset: service endpoint, limits, replacement, manual fallback |

@@ -1,4 +1,4 @@
-# Add extension wizard
+# Install extension wizard
 
 One guided path for adding an extension to the tenant: deploy a release from GitHub, build a new extension from one repository, or upload a zip file. It opens in a bottom drawer from the Extensions and Block library tabs, and it is the only way to add an extension in the UI.
 
@@ -27,7 +27,7 @@ Related pages: [block-library.md](block-library.md), [release-deployment.md](rel
   - it is an `extensions.yaml` section and individual files are chosen (or the other way round),
   - it defines the same block as a row that is already chosen (the engine refuses an extension that defines a block twice).
 - **Next is blocked, with a stated reason.** The Next button is disabled until the step is complete and a hint says why: no repository, no asset, file not downloaded, nothing selected, two chosen rows define the same block, or an empty name.
-- **The name is suggested.** After the Content step the name field is prefilled with the name of the first chosen item (without `.mon`). The user can change it. The field shows the resulting file name (`<name>.zip`).
+- **The name is suggested.** After the Content step the name field is prefilled. With exactly one block chosen it is the block name (without `.mon`). With several blocks, or when that name is already an installed extension, it is the first free `custom-blocks-N` (N = 1, 2, ...). The user can change it. The field shows the resulting file name (`<name>.zip`).
 - **Review before anything happens.** The Review step shows the repository and either the release, asset, extension name and version (release) or the extension file name and the chosen items (build). A release that replaces an installed extension says so, including the installed version. The step also lists what happens next.
 - **The result is explicit.** Creating shows a progress state, then success or failure. Failures show an alert with the reason; nothing is retried automatically.
 - **The restart is optional and offered the same way after every path.** After a successful build, release deployment or upload, the drawer offers **Restart now** and **Done**. No path restarts the engine on its own, so running models are not interrupted unless the user chooses it. After the user starts the restart, the drawer shows its progress and a failure.

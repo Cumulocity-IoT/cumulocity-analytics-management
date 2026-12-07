@@ -102,7 +102,7 @@ export class ExtensionGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  addExtension(): void {
+  installExtension(): void {
     this.extensionWizard.open().subscribe(added => {
       if (added) {
         this.reload();

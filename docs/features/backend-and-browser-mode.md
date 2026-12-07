@@ -2,7 +2,7 @@
 
 The plugin works with or without its companion microservice (`analytics-ext-service`, built from the `analytics-service` folder). With the microservice deployed and responding, repository and build work runs on the server. Without it, the plugin falls back to the browser, which can do less. Which mode applies is decided automatically, and one warning button shows when the service is missing.
 
-See also: [repository-configuration.md](repository-configuration.md), [add-extension-wizard.md](add-extension-wizard.md), [release-deployment.md](release-deployment.md), [engine-status-and-restart.md](engine-status-and-restart.md), [roles-and-security.md](roles-and-security.md).
+See also: [repository-configuration.md](repository-configuration.md), [install-extension-wizard.md](install-extension-wizard.md), [release-deployment.md](release-deployment.md), [engine-status-and-restart.md](engine-status-and-restart.md), [roles-and-security.md](roles-and-security.md).
 
 ---
 

@@ -2,7 +2,7 @@
 
 How the plugin knows whether the Streaming Analytics engine (the Apama correlator control service) is up, what it shows while the engine is down or in safe mode, and how a restart is triggered and followed. Status and restart matter because new or changed extensions only take effect after a restart.
 
-See also: [extensions-management.md](extensions-management.md), [add-extension-wizard.md](add-extension-wizard.md), [release-deployment.md](release-deployment.md), [backend-and-browser-mode.md](backend-and-browser-mode.md), [roles-and-security.md](roles-and-security.md).
+See also: [extensions-management.md](extensions-management.md), [install-extension-wizard.md](install-extension-wizard.md), [release-deployment.md](release-deployment.md), [backend-and-browser-mode.md](backend-and-browser-mode.md), [roles-and-security.md](roles-and-security.md).
 
 ---
 
