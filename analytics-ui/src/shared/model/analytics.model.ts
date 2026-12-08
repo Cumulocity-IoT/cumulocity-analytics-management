@@ -1,4 +1,5 @@
 import { createShortId } from '../util/utils';
+import type { ParsedBlockMetadata } from './apama-block-metadata';
 
 export interface ApplicationState {
   label: string;
@@ -107,6 +108,12 @@ export interface RepositoryItem {
    * (which holds just the first one, for display/identification).
    */
   blockIds?: string[];
+  /** The blocks the file defines, parsed from its doc comments (title, category, ports, parameters). */
+  blocks?: ParsedBlockMetadata[];
+  /** Size of the file in bytes, from the GitHub contents listing. */
+  size?: number;
+  /** Link to the file on github.com, from the GitHub contents listing. */
+  htmlUrl?: string;
 }
 
 export interface Repository {

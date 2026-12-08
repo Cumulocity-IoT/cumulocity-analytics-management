@@ -62,15 +62,25 @@ describe('BlockGridComponent', () => {
     expect(component.blocks).toEqual([]);
   });
 
-  it('defines the columns in display order with renderers for category and custom flag', () => {
+  it('shows the block ID under the block name and never a Loaded chip', async () => {
+    await component.loadBlocks();
+    const [row] = component.blocks;
+    expect(row.blockTitle).toBe(row.name);
+    expect(row.fileLabel).toBe(row.id);
+    expect(row.installed).toBeFalse();
+  });
+
+  it('defines the columns in display order with renderers for block, category, description and custom flag', () => {
     expect(component.columnsBlocks.map(c => c.name)).toEqual([
-      'name',
+      'block',
       'category',
       'description',
       'extension',
       'custom'
     ]);
+    expect(component.columnsBlocks[0].cellRendererComponent).toBeDefined();
     expect(component.columnsBlocks[1].cellRendererComponent).toBeDefined();
+    expect(component.columnsBlocks[2].cellRendererComponent).toBeDefined();
     expect(component.columnsBlocks[4].cellRendererComponent).toBeDefined();
   });
 });

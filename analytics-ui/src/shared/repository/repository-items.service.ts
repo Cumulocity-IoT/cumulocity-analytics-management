@@ -5,12 +5,19 @@ import { gettext } from '@c8y/ngx-components/gettext';
 import * as jsyaml from 'js-yaml';
 import { Observable, forkJoin, from, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap } from 'rxjs/operators';
+import type { ParsedBlockMetadata } from '../model/apama-block-metadata';
 import { CepBlock, DESCRIPTOR_YAML, Repository, RepositoryItem } from '../model/analytics.model';
 import { GitHubContentService } from './github-content.service';
 import { RepositoryBackendService } from './repository-backend.service';
 import { RepositoryError } from './repository-error';
 import { RepositoryModeService } from './repository-mode.service';
-import { extractBlockFqns, getFileExtension, removeFileExtension, createShortId } from '../util/utils';
+import { parseApamaBlockMetadata } from '../model/apama-block-metadata';
+import {
+  extractBlockFqns,
+  getFileExtension,
+  removeFileExtension,
+  createShortId
+} from '../util/utils';
 
 /**
  * Fetches, enriches, and caches a repository's items (`.mon` files,
@@ -23,7 +30,10 @@ import { extractBlockFqns, getFileExtension, removeFileExtension, createShortId 
 export class RepositoryItemsService {
   private readonly messages = inject(MessageService);
   private readonly blockCache = new Map<string, Observable<RepositoryItem[]>>();
-  private readonly fqnCache = new Map<string, Observable<string[]>>();
+  private readonly fqnCache = new Map<
+    string,
+    Observable<{ blockIds: string[]; blocks?: ParsedBlockMetadata[] }>
+  >();
 
   constructor(
     private readonly repositoryModeService: RepositoryModeService,
@@ -225,21 +235,27 @@ export class RepositoryItemsService {
     }
 
     const cacheKey = `${item.repositoryId}::${item.url}`;
-    let fqns$ = this.fqnCache.get(cacheKey);
-    if (!fqns$) {
-      fqns$ = this.getItemContent(item, false).pipe(
-        map(content => extractBlockFqns(content, item.name)),
+    let details$ = this.fqnCache.get(cacheKey);
+    if (!details$) {
+      details$ = this.getItemContent(item, false).pipe(
+        map(content => {
+          const packageMatch = /^package\s+(.*?);/m.exec(content);
+          return {
+            blockIds: extractBlockFqns(content, item.name),
+            blocks: parseApamaBlockMetadata(content, packageMatch ? packageMatch[1].trim() : '')
+          };
+        }),
         catchError(error => {
           console.warn(`Failed to enrich item ${item.name}:`, error);
           this.fqnCache.delete(cacheKey); // allow retry
-          return of([item.file]);
+          return of({ blockIds: [item.file] });
         }),
         shareReplay({ bufferSize: 1, refCount: false })
       );
-      this.fqnCache.set(cacheKey, fqns$);
+      this.fqnCache.set(cacheKey, details$);
     }
 
-    return fqns$.pipe(map(fqns => ({ ...item, id: this.rowId(item), blockIds: fqns })));
+    return details$.pipe(map(details => ({ ...item, id: this.rowId(item), ...details })));
   }
 
   /**
@@ -279,7 +295,9 @@ export class RepositoryItemsService {
       type: (itemObj['type'] as string) || 'file',
       custom: true,
       downloadUrl: (itemObj['download_url'] as string) || url,
-      url: url
+      url: url,
+      size: typeof itemObj['size'] === 'number' ? itemObj['size'] : undefined,
+      htmlUrl: (itemObj['html_url'] as string) || undefined
     } as RepositoryItem;
   }
 

@@ -44,14 +44,18 @@ import {
   PAGE_LABELS,
   ROUTES
 } from '../shared';
-import { LabelRendererComponent } from '../shared/component/label-renderer.component';
+import {
+  BlockCellComponent,
+  CategoryCellComponent,
+  DescriptionCellComponent
+} from '../shared/component/block-cells.component';
 
 import { gettext } from '@c8y/ngx-components/gettext';
 
 @Component({
   selector: 'a17t-block-grid',
   templateUrl: 'block-grid.component.html',
-  styleUrls: ['./block-grid.component.css'],
+  styleUrls: ['./block-grid.component.css', '../shared/component/block-cells.component.css'],
   encapsulation: ViewEncapsulation.None,
   imports: [CoreModule]
 })
@@ -64,55 +68,65 @@ export class BlockGridComponent implements OnInit {
 
   refresh: EventEmitter<void> = new EventEmitter<void>();
 
-  blocks: CepBlock[] = [];
+  /** The deployed blocks with the values the table shows: the block ID takes the file line. */
+  blocks: (CepBlock & { blockTitle: string; fileLabel: string })[] = [];
   actionControls: ActionControl[] = [];
 
   titleBlock: string = gettext('Blocks in the engine');
 
   columnsBlocks: Column[] = [
     {
-      name: 'name',
-      header: 'Name',
-      path: 'name',
-      filterable: false,
-      dataType: ColumnDataType.TextShort,
-      gridTrackSize: '15%',
-      visible: true
+      name: 'block',
+      header: 'Block',
+      path: 'blockTitle',
+      dataType: ColumnDataType.TextLong,
+      sortable: true,
+      filterable: true,
+      visible: true,
+      gridTrackSize: 'minmax(240px, 1.2fr)',
+      cellRendererComponent: BlockCellComponent
     },
     {
-      header: 'Category',
       name: 'category',
+      header: 'Category',
       path: 'category',
-      gridTrackSize: '15%',
-      dataType: ColumnDataType.TextShort,
-      cellRendererComponent: LabelRendererComponent,
-      filterable: true
-    },
-    {
-      header: 'Description',
-      name: 'description',
-      path: 'description',
-      filterable: true,
-      sortable: true
-    },
-    {
-      header: 'Extension Name',
-      name: 'extension',
-      path: 'extension',
-      gridTrackSize: '15%',
-      // cellRendererComponent: LabelRendererComponent,
-      filterable: true,
-      sortable: true
-    },
-    {
-      header: 'Custom Block',
-      name: 'custom',
-      path: 'custom',
-      gridTrackSize: '10%',
-      filterable: true,
       dataType: ColumnDataType.TextShort,
       sortable: true,
-      // cellCSSClassName: 'text-center',
+      filterable: true,
+      visible: true,
+      gridTrackSize: '150px',
+      cellRendererComponent: CategoryCellComponent
+    },
+    {
+      name: 'description',
+      header: 'Description',
+      path: 'description',
+      dataType: ColumnDataType.TextLong,
+      filterable: true,
+      sortable: true,
+      visible: true,
+      gridTrackSize: 'minmax(300px, 2.5fr)',
+      cellRendererComponent: DescriptionCellComponent
+    },
+    {
+      name: 'extension',
+      header: 'Extension',
+      path: 'extension',
+      dataType: ColumnDataType.TextShort,
+      filterable: true,
+      sortable: true,
+      visible: true,
+      gridTrackSize: '180px'
+    },
+    {
+      name: 'custom',
+      header: 'Custom',
+      path: 'custom',
+      dataType: ColumnDataType.TextShort,
+      filterable: true,
+      sortable: true,
+      visible: true,
+      gridTrackSize: '100px',
       cellRendererComponent: BooleanRendererComponent
     }
   ];
@@ -145,7 +159,13 @@ export class BlockGridComponent implements OnInit {
     try {
       this.analyticsService.clearAllCaches();
       const blocks = await this.analyticsService.getDeployedBlocks();
-      this.blocks = blocks;
+      this.blocks = blocks.map(block => ({
+        ...block,
+        // The Loaded chip is for the Block library; every row here is loaded.
+        installed: false,
+        blockTitle: block.name,
+        fileLabel: block.id
+      }));
       this.cdr.markForCheck();
     } finally {
       this.loading = false;

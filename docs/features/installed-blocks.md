@@ -11,10 +11,10 @@ See [extensions-management.md](extensions-management.md) for the extensions them
 **What it is for.** Showing the blocks that are active in the engine, with the information needed to find one and to tell built-in blocks from custom ones.
 
 - **The tab is the third of three.** The order is Extensions, Block library, Installed blocks.
-- **The grid shows one row per loaded block** with these columns, in this order: Name, Category, Description, Extension Name, Custom Block. The grid is titled "Blocks in the engine".
+- **The grid shows one row per loaded block** with these columns, in this order: Block, Category, Description, Extension, Custom. The Block cell shows the name with the block ID below it. Category and Description look the same as in the Block library table (outlined category label, description clamped to two lines with the full text on hover), and both tabs share the cells in `shared/component/block-cells.component.ts`. The grid is titled "Blocks in the engine".
 - **Category is always filled.** The category the block declares is shown. A block that declares none gets one derived from its name and description, and falls back to Utility. The seven categories are Input, Output, Logic, Calculation, Aggregate, Flow manipulation and Utility.
-- **Custom Block says whether the block is not part of the product.** Built-in blocks (those of Analytics Builder, the core analytics kit and the Cumulocity analytics kit) are not custom. Every other block is.
-- **Extension Name is the installed extension that provides the block**, without a version (`Abs`, not `Abs-1.0.1`). It matches the name on the Extensions tab.
+- **Custom says whether the block is not part of the product.** Built-in blocks (those of Analytics Builder, the core analytics kit and the Cumulocity analytics kit) are not custom. Every other block is.
+- **Extension is the installed extension that provides the block**, without a version (`Abs`, not `Abs-1.0.1`). It matches the name on the Extensions tab.
 - **A block appears once.** An extension that the engine lists in more than one form is read once.
 - **Unusable entries are skipped, not fatal.** A block without id or name is left out. One unreadable extension does not hide the blocks of the others.
 - **The list reflects the last restart.** A block of a just-added extension appears after the engine has restarted, and a deleted extension's blocks disappear after the restart. The tab reloads itself when a restart completes.
@@ -87,4 +87,4 @@ Whole-word matching is deliberate: a substring test would classify "Notification
 - The tab loads the first time without waiting for the engine to be up. While the engine is down it ends as an empty grid, not as the "engine unavailable" state of the Extensions tab. `ngOnInit` also awaits the first load before it subscribes to `refresh`, so a failed first load leaves the data grid's own refresh unwired (the Refresh button still works).
 - Only the Name column is explicitly visible. The other columns rely on the data grid's defaults.
 - **OPEN QUESTION:** Should the tab show the engine state (down, restarting, safe mode) like the Extensions tab, instead of an empty grid?
-- **OPEN QUESTION:** Should the Custom Block flag mean "not from the product" by id prefix, as now, or "installed through this solution"? Blocks from other sources of extensions on the tenant are treated the same today.
+- **OPEN QUESTION:** Should the Custom flag mean "not from the product" by id prefix, as now, or "installed through this solution"? Blocks from other sources of extensions on the tenant are treated the same today.

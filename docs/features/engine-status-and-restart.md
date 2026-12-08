@@ -20,7 +20,7 @@ See also: [extensions-management.md](extensions-management.md), [install-extensi
 
 ### Restart
 
-- **The user restarts the engine on demand.** The Extensions page has "Restart to deploy extension", and the wizard offers "Restart now" after an extension was added. Nothing restarts the engine automatically after an upload.
+- **The user restarts the engine on demand.** The Extensions page has "Restart to install extension", and the wizard offers "Restart now" after an extension was added. Nothing restarts the engine automatically after an upload.
 - **One toast follows the restart.** "Streaming Analytics is restarting. This may take a moment." stays until the engine reports up again, then turns into "Streaming Analytics restarted." If the request to restart fails, it turns into a failure toast that disappears after a few seconds.
 - **Completion means a real down then up.** The stale "up" from before the restart is not taken as completion.
 - **If completion is never observed, the restart state ends after 90 seconds** and the "restarting" toast is replaced by a warning: "Could not confirm the restart of the Streaming Analytics engine. Check its status." It disappears after 8 seconds. The message is not shown when the restart completes in time.

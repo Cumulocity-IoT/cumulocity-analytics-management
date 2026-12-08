@@ -13,7 +13,7 @@ An extension is a zip file stored in the Cumulocity inventory. It becomes active
 - **The tab is the first of three.** The order is Extensions, Block library, Installed blocks. The page title, tab and breadcrumb use the same name.
 - **Every installed extension appears once**, as a card, whatever way it was installed (upload, build from a repository, release deployment). The list is not limited to a page size.
 - **A card shows**: the extension name, a Loaded or Not loaded label, the build type (or "Unknown" without build information), the block count for a loaded extension, and the date of the last update. An extension that carries code instead of blocks shows "Code Extension" instead of a count.
-- **Loaded means the engine reports the extension.** A freshly added or updated extension shows Not loaded until the engine has restarted. The page offers "Restart to deploy extension" for that.
+- **Loaded means the engine reports the extension.** A freshly added or updated extension shows Not loaded until the engine has restarted. The page offers "Restart to install extension" for that.
 - **Loaded is recognized for versioned and unversioned engine names alike.** An extension stored as `Abs` is shown as loaded when the engine registered it as `Abs-1.0.1`. See [extension-naming-versioning.md](extension-naming-versioning.md).
 - **While the engine is down or restarting, no extension list is shown**, only a message that the engine is unavailable and a loading indicator. The list never flashes an empty state while it is still being fetched.
 - **An empty tenant shows an empty state** with an "Install extension" button.

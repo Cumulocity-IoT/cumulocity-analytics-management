@@ -128,7 +128,7 @@ offers it the same way: a note that the blocks are available after the restart, 
 path restarts the engine on its own, so running models are not interrupted without the user choosing it.
 
 The grid title names the source: "Browse blocks from" followed by the repository name as a badge when all items come from one repository, and
-"Browse blocks from repositories" otherwise. With a single repository the **Repository Name** column is hidden,
+"Browse blocks from repositories" otherwise. With a single repository the **Repository** column is hidden,
 because it would repeat on every row.
 
 **Installed status** (`RepositoryItemsService.getItemsForRepositories(repos, deployedBlocks, hideInstalled, deployedFiles)`):

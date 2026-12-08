@@ -63,7 +63,12 @@ import {
 } from 'rxjs';
 import { catchError, of } from 'rxjs';
 import { ExtensionWizardService } from '../wizard/extension-wizard.service';
-import { InstalledRendererComponent } from '../../shared/component/installed-renderer.component';
+import { toBlockGridRow } from './block-grid-row';
+import {
+  BlockCellComponent,
+  CategoryCellComponent,
+  DescriptionCellComponent
+} from '../../shared/component/block-cells.component';
 import { LabelRendererComponent } from '../../shared/component/label-renderer.component';
 import { RepositoriesDrawerComponent } from '../drawer/repositories-drawer.component';
 import { EditorModalComponent } from '../editor/editor-modal.component';
@@ -74,7 +79,10 @@ import { gettext } from '@c8y/ngx-components/gettext';
 @Component({
   selector: 'a17t-repository-block-grid',
   templateUrl: 'repository-block-grid.component.html',
-  styleUrls: ['./repository-block-grid.component.css'],
+  styleUrls: [
+    './repository-block-grid.component.css',
+    '../../shared/component/block-cells.component.css'
+  ],
   encapsulation: ViewEncapsulation.None,
   imports: [CommonModule, FormsModule, CoreModule, PopoverModule, RepositoriesDrawerComponent]
 })
@@ -118,46 +126,78 @@ export class RepositoryBlockGridComponent implements OnInit {
 
   columnsSamples: Column[] = [
     {
-      name: 'File',
-      header: 'File',
-      path: 'name',
+      name: 'block',
+      header: 'Block',
+      path: 'blockTitle',
       dataType: ColumnDataType.TextLong,
-      filterable: true,
-      visible: true
-    },
-    {
-      name: 'type',
-      header: 'Type',
-      path: 'type',
-      dataType: ColumnDataType.TextLong,
-      filterable: true,
-      cellRendererComponent: LabelRendererComponent,
-      visible: true
-    },
-    {
-      name: 'installed',
-      header: 'Loaded/Installed',
-      path: 'installed',
-      dataType: ColumnDataType.Icon,
+      sortable: true,
       filterable: true,
       visible: true,
-      cellRendererComponent: InstalledRendererComponent
+      gridTrackSize: 'minmax(240px, 1.2fr)',
+      cellRendererComponent: BlockCellComponent
+    },
+    {
+      name: 'category',
+      header: 'Category',
+      path: 'category',
+      dataType: ColumnDataType.TextShort,
+      sortable: true,
+      filterable: true,
+      visible: true,
+      gridTrackSize: '150px',
+      cellRendererComponent: CategoryCellComponent
+    },
+    {
+      name: 'description',
+      header: 'Description',
+      path: 'description',
+      dataType: ColumnDataType.TextLong,
+      visible: true,
+      gridTrackSize: 'minmax(300px, 2.5fr)',
+      cellRendererComponent: DescriptionCellComponent
+    },
+    {
+      name: 'ports',
+      header: 'Ports',
+      path: 'ports',
+      dataType: ColumnDataType.TextShort,
+      visible: true,
+      gridTrackSize: '120px'
+    },
+    {
+      name: 'params',
+      header: 'Params',
+      path: 'params',
+      dataType: ColumnDataType.TextShort,
+      visible: true,
+      gridTrackSize: '80px',
+      headerCSSClassName: 'text-right',
+      cellCSSClassName: 'text-right'
+    },
+    {
+      name: 'blockId',
+      header: 'Block ID',
+      path: 'blockIdText',
+      dataType: ColumnDataType.TextLong,
+      visible: false,
+      gridTrackSize: 'minmax(200px, 1fr)'
+    },
+    {
+      name: 'size',
+      header: 'Size',
+      path: 'sizeText',
+      dataType: ColumnDataType.TextShort,
+      visible: false,
+      gridTrackSize: '90px'
     },
     {
       name: 'repositoryName',
-      header: 'Repository Name',
+      header: 'Repository',
       path: 'repositoryName',
       dataType: ColumnDataType.TextLong,
       filterable: true,
-      visible: true
-    },
-    {
-      name: 'repositoryId',
-      header: 'Repository Id',
-      path: 'repositoryId',
-      dataType: ColumnDataType.TextLong,
-      filterable: true,
-      visible: false
+      visible: true,
+      gridTrackSize: '160px'
     }
   ];
 
@@ -190,6 +230,7 @@ export class RepositoryBlockGridComponent implements OnInit {
               .pipe(map(items => (hideInstalled ? items.filter(item => !item.installed) : items)))
           : of([] as RepositoryItem[])
       ),
+      map(items => items.map(toBlockGridRow)),
       shareReplay(1),
       tap(items => {
         // With a single source repository the name is the same on every row:
@@ -222,6 +263,13 @@ export class RepositoryBlockGridComponent implements OnInit {
       icon: 'document-with-code',
       showIf: item => item['type'] == 'file',
       callback: this.viewMonitor.bind(this)
+    });
+    this.actionControls.push({
+      text: gettext('Open on GitHub'),
+      type: 'OPEN_ON_GITHUB',
+      icon: 'external-link',
+      showIf: item => !!item['htmlUrl'],
+      callback: item => window.open(item['htmlUrl'] as string, '_blank', 'noopener,noreferrer')
     });
 
     this.bulkActionControls.push({

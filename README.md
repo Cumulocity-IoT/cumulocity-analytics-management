@@ -53,7 +53,7 @@ You can upload custom extensions from your local system, download them, and dele
 
 ### Upload custom extension
 
-Upload an externally built extension with the button **Install extension**. Drop the **.zip** file into the dialog. The extension is stored in the inventory but not yet deployed. To deploy it, click **Restart to deploy extension** and wait for the notification confirming the engine restart.
+Upload an externally built extension with the button **Install extension**. Drop the **.zip** file into the dialog. The extension is stored in the inventory but not yet deployed. To deploy it, click **Restart to install extension** and wait for the notification confirming the engine restart.
 If an extension with the same name already exists, the plugin asks you to confirm the replacement. You can also cancel.
 
 ![Update extension](resources/images/extension-update-modal.png)
@@ -66,7 +66,7 @@ If the Streaming Analytics engine fails to load an extension, it starts in Safe 
 
 ![Safe Mode warning](resources/images/extension-safe-mode.png)
 
-Safe Mode lasts until the engine restarts. Delete the suspected extension, then click **Restart to deploy extension**.
+Safe Mode lasts until the engine restarts. Delete the suspected extension, then click **Restart to install extension**.
 
 ## Sample repositories and building custom extensions
 
