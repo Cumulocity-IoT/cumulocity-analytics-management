@@ -1,0 +1,44 @@
+/* Cells shared by the Block library and the Installed blocks tables: chips, category label and a two-line description. */
+.block-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #eef0f2;
+  color: #3d4148;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.block-chip--loaded {
+  background: #e3f2e7;
+  color: #176b30;
+  font-weight: 600;
+}
+.block-chip--more {
+  cursor: pointer;
+  /* Inset ring instead of an outline: an outline sits outside the chip and the grid cell clips it. */
+  box-shadow: inset 0 0 0 2px var(--c8y-brand-primary, #1b7d36);
+}
+.block-category {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #b9bec6;
+  border-radius: 3px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  color: #2c3038;
+}
+.block-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.block-description--helper {
+  font-style: italic;
+}

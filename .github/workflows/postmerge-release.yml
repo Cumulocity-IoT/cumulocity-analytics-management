@@ -1,0 +1,90 @@
+# Final compliance check and release SBOM for a published GitHub release, then adds the
+# third-party license file to both zips and the license URL text to the Helm chart LICENSE.
+# The release zips come from build-release.yml (it attaches them to the release for the tag).
+#
+# TODO (phase 3): upload the zips to staging-resources, publish the chart to Harbor and
+# update the build descriptor. Today the repackaged files are only kept as workflow artifacts.
+
+name: Post-merge release compliance
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to process, for example v2.9.0
+        required: true
+  release:
+    types: [released]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/compliance-build.yml
+    secrets: inherit
+
+  compliance_release:
+    needs: [build]
+    runs-on:
+      - runs-on=${{ github.run_id }}
+      - runner=default
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: Cumulocity-IoT/c8y-component-base/.github/actions/compliance/third-party-compliance-setup@compliance-v3
+        with:
+          component-name: analytics-management # must match the build descriptor
+          build-id: ${{ needs.build.outputs.build_id }}
+          tpsafe-config: ${{ vars.C8Y_TPSAFE_CONFIG }}
+          tpsafe-api-key: ${{ secrets.C8Y_TPSAFE_API_KEY }}
+          tpsafe-rules-app-private-key: ${{ secrets.C8Y_TPSAFE_RULES_APP_PRIVATE_KEY }}
+
+      - uses: Cumulocity-IoT/c8y-component-base/.github/actions/compliance/third-party-licensing-check@compliance-v3
+
+      - uses: Cumulocity-IoT/c8y-component-base/.github/actions/compliance/third-party-release-sbom@compliance-v3
+        id: third_party_release_sbom
+        with:
+          dry-run: true # TODO: set to false once validated; then the build is published publicly.
+          publish-cloud-release: ${{ github.ref_name == 'main' || github.event_name == 'release' }} # CD component. Verify before disabling dry-run.
+
+      - name: Download the release zips
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir release
+
+      - name: Add the third-party license file to both zips
+        env:
+          TP_LICENSES_FILENAME: ${{ steps.third_party_release_sbom.outputs.tp_licenses_filename }}
+        run: |
+          ls "$TP_LICENSES_FILENAME" # must exist
+          for z in release/*.zip; do
+            zip -j "$z" "$TP_LICENSES_FILENAME"
+          done
+
+      - name: Add the license URL text to the Helm chart LICENSE
+        env:
+          TP_LICENSES_URL_TEXT: ${{ steps.third_party_release_sbom.outputs.tp_licenses_url_text }}
+        run: |
+          mkdir -p helm
+          echo "${TP_LICENSES_URL_TEXT}" > helm/LICENSE
+          cat helm/LICENSE
+
+      - name: Upload the repackaged zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zips-${{ needs.build.outputs.build_version }}
+          path: release/*.zip
+          retention-days: 7
+
+      - name: Upload the chart license
+        uses: actions/upload-artifact@v4
+        with:
+          name: helm-license-${{ needs.build.outputs.build_version }}
+          path: helm/LICENSE
+          retention-days: 7

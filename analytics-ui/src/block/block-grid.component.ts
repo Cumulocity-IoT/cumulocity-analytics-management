@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 /*
  * Copyright (c) 2025 Cumulocity GmbH
  *
@@ -19,10 +20,13 @@
  */
 
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
+  inject,
   OnInit,
-  ViewEncapsulation
+  ViewEncapsulation,
+  DestroyRef
 } from '@angular/core';
 
 import {
@@ -36,80 +40,112 @@ import {
 import {
   AnalyticsService,
   BooleanRendererComponent,
-  CepBlock
+  CepBlock,
+  PAGE_LABELS,
+  ROUTES
 } from '../shared';
-import { LabelRendererComponent } from '../shared/renderer/label.renderer';
+import { PickerColumn, PickerFilterComponent } from '../shared/component/picker-filter.component';
+import {
+  BlockCellComponent,
+  CategoryCellComponent,
+  DescriptionCellComponent
+} from '../shared/component/block-cells.component';
+
+import { gettext } from '@c8y/ngx-components/gettext';
 
 @Component({
   selector: 'a17t-block-grid',
   templateUrl: 'block-grid.component.html',
-  styleUrls: ['./block-grid.component.css'],
+  styleUrls: ['./block-grid.component.css', '../shared/component/block-cells.component.css'],
   encapsulation: ViewEncapsulation.None,
-  standalone: true,
   imports: [CoreModule]
 })
 export class BlockGridComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  readonly labels = PAGE_LABELS;
+  readonly routes = ROUTES;
+
   loading: boolean = true;
 
-  refresh: EventEmitter<any> = new EventEmitter<any>();
+  refresh: EventEmitter<void> = new EventEmitter<void>();
 
-  blocks: CepBlock[] = [];
+  /** The deployed blocks with the values the table shows: the block ID takes the file line. */
+  blocks: (CepBlock & { blockTitle: string; fileLabel: string })[] = [];
   actionControls: ActionControl[] = [];
 
-  titleBlock: string = 'Analytics Builder blocks';
+  titleBlock: string = gettext('Blocks in the engine');
+
+  /** Categories of the loaded blocks, offered by the Category filter. */
+  private readonly categoryOptions: string[] = [];
 
   columnsBlocks: Column[] = [
     {
-      name: 'name',
-      header: 'Name',
-      path: 'name',
-      filterable: false,
-      dataType: ColumnDataType.TextShort,
-      gridTrackSize: '15%',
-      visible: true
+      name: 'block',
+      header: 'Block',
+      path: 'blockTitle',
+      dataType: ColumnDataType.TextLong,
+      sortable: true,
+      filterable: true,
+      visible: true,
+      gridTrackSize: 'minmax(240px, 1.2fr)',
+      cellRendererComponent: BlockCellComponent
     },
     {
-      header: 'Category',
       name: 'category',
+      header: 'Category',
       path: 'category',
-      gridTrackSize: '15%',
-      dataType: ColumnDataType.TextShort,
-      cellRendererComponent: LabelRendererComponent,
-      filterable: true
-    },
-    {
-      header: 'Description',
-      name: 'description',
-      path: 'description',
-      filterable: true,
-      sortable: true
-    },
-    {
-      header: 'Extension Name',
-      name: 'extension',
-      path: 'extension',
-      gridTrackSize: '15%',
-      // cellRendererComponent: LabelRendererComponent,
-      filterable: true,
-      sortable: true
-    },
-    {
-      header: 'Custom Block',
-      name: 'custom',
-      path: 'custom',
-      gridTrackSize: '10%',
-      filterable: true,
       dataType: ColumnDataType.TextShort,
       sortable: true,
-      // cellCSSClassName: 'text-center',
+      filterable: true,
+      visible: true,
+      gridTrackSize: '150px',
+      cellRendererComponent: CategoryCellComponent,
+      filteringFormRendererComponent: PickerFilterComponent,
+      filterOptions: this.categoryOptions
+    } as PickerColumn,
+    {
+      name: 'description',
+      header: 'Description',
+      path: 'description',
+      dataType: ColumnDataType.TextLong,
+      filterable: true,
+      sortable: true,
+      visible: true,
+      gridTrackSize: 'minmax(300px, 2.5fr)',
+      cellRendererComponent: DescriptionCellComponent
+    },
+    {
+      name: 'extension',
+      header: 'Extension',
+      path: 'extension',
+      dataType: ColumnDataType.TextShort,
+      filterable: true,
+      sortable: true,
+      visible: true,
+      gridTrackSize: '180px'
+    },
+    {
+      name: 'custom',
+      header: 'Custom',
+      path: 'custom',
+      dataType: ColumnDataType.TextShort,
+      filterable: true,
+      sortable: true,
+      visible: true,
+      gridTrackSize: '100px',
       cellRendererComponent: BooleanRendererComponent
     }
   ];
 
-  pagination: Pagination = {
-    pageSize: 3,
-    currentPage: 1
-  };
+  /**
+   * The data grid has no default pagination and fails to render rows without one. 25 is the
+   * smallest page size it offers.
+   */
+  pagination: Pagination = { pageSize: 25, currentPage: 1 };
+
+  // The shell may run Angular without zone.js, where a plain field changed after an
+  // `await` is not rendered by itself. `markForCheck` asks for a render in either mode.
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     public analyticsService: AnalyticsService,
@@ -118,19 +154,33 @@ export class BlockGridComponent implements OnInit {
 
   async ngOnInit() {
     await this.loadBlocks();
-    this.refresh.subscribe(() => {
+    this.refresh.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.loadBlocks();
     });
   }
 
   async loadBlocks() {
     this.loading = true;
+    this.cdr.markForCheck();
     try {
       this.analyticsService.clearAllCaches();
       const blocks = await this.analyticsService.getDeployedBlocks();
-      this.blocks = blocks;
+      this.blocks = blocks.map(block => ({
+        ...block,
+        // The Loaded chip is for the Block library; every row here is loaded.
+        installed: false,
+        blockTitle: block.name,
+        fileLabel: block.id
+      }));
+      this.categoryOptions.splice(
+        0,
+        this.categoryOptions.length,
+        ...[...new Set(blocks.map(block => String(block.category ?? '')).filter(Boolean))].sort()
+      );
+      this.cdr.markForCheck();
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 }

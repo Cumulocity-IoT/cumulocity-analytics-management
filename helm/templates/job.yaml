@@ -1,0 +1,40 @@
+{{- /* Zip URLs are relative to the deployer's resource base URL (staging-resources). */ -}}
+{{- $base := printf "/sag/%s/%s" .Values.component .Chart.AppVersion -}}
+{{- $ms := printf "%s/kubernetes-images/%s" $base (tpl .Values.assets.microservice.zip .) -}}
+{{- $ui := printf "%s/webapps/%s" $base (tpl .Values.assets.uiPlugin.zip .) -}}
+{{- $derived := dict "MICROSERVICE_URLS_STRING" $ms "UI_PLUGINS_URLS_STRING" $ui -}}
+{{- $env := merge (deepCopy .Values.deploy.env) $derived -}}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}
+    component: {{ .Values.component }}
+  annotations:
+    {{- with .Values.deploy.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  backoffLimit: {{ .Values.deploy.backoffLimit }}
+  template:
+    spec:
+      {{- with .Values.deploy.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: Never
+      containers:
+      - name: {{ .Release.Name }}-deploy
+        image: {{ .Values.registry.domain }}/{{ .Values.images.microservice_deployer.name }}:{{ .Values.images.microservice_deployer.tag }}
+        imagePullPolicy: {{ .Values.deploy.imagePullPolicy }}
+        envFrom:
+          - secretRef:
+              name: {{ .Values.deploy.systemEnvSecretName | default .Release.Name }}
+        env:
+          {{- range $key, $val := $env }}
+          - name: {{ $key }}
+            value: {{ $val | quote }}
+          {{- end }}
