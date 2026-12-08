@@ -44,6 +44,7 @@ import {
   PAGE_LABELS,
   ROUTES
 } from '../shared';
+import { PickerColumn, PickerFilterComponent } from '../shared/component/picker-filter.component';
 import {
   BlockCellComponent,
   CategoryCellComponent,
@@ -74,6 +75,9 @@ export class BlockGridComponent implements OnInit {
 
   titleBlock: string = gettext('Blocks in the engine');
 
+  /** Categories of the loaded blocks, offered by the Category filter. */
+  private readonly categoryOptions: string[] = [];
+
   columnsBlocks: Column[] = [
     {
       name: 'block',
@@ -95,8 +99,10 @@ export class BlockGridComponent implements OnInit {
       filterable: true,
       visible: true,
       gridTrackSize: '150px',
-      cellRendererComponent: CategoryCellComponent
-    },
+      cellRendererComponent: CategoryCellComponent,
+      filteringFormRendererComponent: PickerFilterComponent,
+      filterOptions: this.categoryOptions
+    } as PickerColumn,
     {
       name: 'description',
       header: 'Description',
@@ -166,6 +172,11 @@ export class BlockGridComponent implements OnInit {
         blockTitle: block.name,
         fileLabel: block.id
       }));
+      this.categoryOptions.splice(
+        0,
+        this.categoryOptions.length,
+        ...[...new Set(blocks.map(block => String(block.category ?? '')).filter(Boolean))].sort()
+      );
       this.cdr.markForCheck();
     } finally {
       this.loading = false;

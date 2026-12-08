@@ -48,7 +48,7 @@ export class AnalyticsTabFactory implements TabFactory {
       // repo's source tree still depends on it, which degrades gracefully
       // on that page rather than requiring the whole tab to be hidden.
       tabs.push({
-        path: ROUTES.repository,
+        path: ROUTES.library,
         priority: 940,
         label: PAGE_LABELS.blockLibrary,
         icon: 'test',

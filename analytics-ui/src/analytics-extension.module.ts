@@ -88,7 +88,7 @@ import { extensionResolver, backendResolver } from './manage/resolvers';
       component: BlockGridComponent
     }),
     hookRoute({
-      path: ROUTES.repository,
+      path: ROUTES.library,
       component: RepositoryBlockGridComponent
     }),
     hookRoute({

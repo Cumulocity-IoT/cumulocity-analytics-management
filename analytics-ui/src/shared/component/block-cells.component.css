@@ -19,8 +19,8 @@
 }
 .block-chip--more {
   cursor: pointer;
-  outline: 2px solid var(--c8y-brand-primary, #1b7d36);
-  outline-offset: 1px;
+  /* Inset ring instead of an outline: an outline sits outside the chip and the grid cell clips it. */
+  box-shadow: inset 0 0 0 2px var(--c8y-brand-primary, #1b7d36);
 }
 .block-category {
   display: inline-block;

@@ -21,7 +21,7 @@ export const ROUTE_ROOT = 'c8y-pkg-analytics-extension';
 export const ROUTES = {
   manage: `${ROUTE_ROOT}/manage`,
   installedBlocks: `${ROUTE_ROOT}/installed-blocks`,
-  repository: `${ROUTE_ROOT}/repository`,
+  library: `${ROUTE_ROOT}/library`,
   release: `${ROUTE_ROOT}/release`
 };
 

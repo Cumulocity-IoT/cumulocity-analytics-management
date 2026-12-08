@@ -21,7 +21,7 @@ it imports the (standalone) components and registers the c8y hooks (`hookRoute`,
 `hookNavigator`, `hookWizard`, Formly types). All feature components are standalone (see ADR-001).
 
 Routes (all under `c8y-pkg-analytics-extension/`, defined once in `ROUTES` in `shared/util/analytics.constants.ts`):
-`manage` (+ `manage/details/:name`), `installed-blocks`, `repository`, `release`. `manage` uses resolvers
+`manage` (+ `manage/details/:name`), `installed-blocks`, `library`, `release`. `manage` uses resolvers
 (`backendResolver`, `extensionResolver` in `manage/resolvers.ts`). Page names (tab, page title, breadcrumb) come from
 `PAGE_LABELS` in the same file: Extensions, Block library, Installed blocks (the tab order). Use these constants, never literals.
 The tab bar (`AnalyticsTabFactory`) shows these three tabs. The `release` route has no tab.
@@ -89,7 +89,7 @@ The microservice is reached through `/service/analytics-ext-service/...`.
 
 ### Block library page
 
-`RepositoryBlockGridComponent` (route `repository`) has these controls in its action bar:
+`RepositoryBlockGridComponent` (route `library`) has these controls in its action bar:
 
 - **Backend service not deployed** warning button (click to check again), shown only while the microservice `analytics-ext-service` is not deployed.
   The backend is used automatically whenever it is deployed and responding.

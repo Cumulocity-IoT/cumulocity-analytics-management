@@ -63,7 +63,11 @@ import {
 } from 'rxjs';
 import { catchError, of } from 'rxjs';
 import { ExtensionWizardService } from '../wizard/extension-wizard.service';
-import { toBlockGridRow } from './block-grid-row';
+import {
+  PickerColumn,
+  PickerFilterComponent
+} from '../../shared/component/picker-filter.component';
+import { BlockGridRow, toBlockGridRow } from './block-grid-row';
 import {
   BlockCellComponent,
   CategoryCellComponent,
@@ -108,8 +112,8 @@ export class RepositoryBlockGridComponent implements OnInit {
   backendDeployed: boolean = false;
   backendTogglePending: boolean = false;
 
-  repositoryItems$!: Observable<RepositoryItem[]>;
-  repositoryItems!: RepositoryItem[];
+  repositoryItems$!: Observable<BlockGridRow[]>;
+  repositoryItems!: BlockGridRow[];
 
   actionControls: ActionControl[] = [];
   /** Shown in the selection banner once rows are ticked. */
@@ -124,6 +128,9 @@ export class RepositoryBlockGridComponent implements OnInit {
    */
   repositoryBadge: string | null = null;
 
+  /** Categories of the loaded rows, offered by the Category filter. */
+  private readonly categoryOptions: string[] = [];
+
   columnsSamples: Column[] = [
     {
       name: 'block',
@@ -133,7 +140,7 @@ export class RepositoryBlockGridComponent implements OnInit {
       sortable: true,
       filterable: true,
       visible: true,
-      gridTrackSize: 'minmax(240px, 1.2fr)',
+      gridTrackSize: 'minmax(300px, 2fr)',
       cellRendererComponent: BlockCellComponent
     },
     {
@@ -145,15 +152,17 @@ export class RepositoryBlockGridComponent implements OnInit {
       filterable: true,
       visible: true,
       gridTrackSize: '150px',
-      cellRendererComponent: CategoryCellComponent
-    },
+      cellRendererComponent: CategoryCellComponent,
+      filteringFormRendererComponent: PickerFilterComponent,
+      filterOptions: this.categoryOptions
+    } as PickerColumn,
     {
       name: 'description',
       header: 'Description',
       path: 'description',
       dataType: ColumnDataType.TextLong,
       visible: true,
-      gridTrackSize: 'minmax(300px, 2.5fr)',
+      gridTrackSize: 'minmax(280px, 1.5fr)',
       cellRendererComponent: DescriptionCellComponent
     },
     {
@@ -233,6 +242,11 @@ export class RepositoryBlockGridComponent implements OnInit {
       map(items => items.map(toBlockGridRow)),
       shareReplay(1),
       tap(items => {
+        this.categoryOptions.splice(
+          0,
+          this.categoryOptions.length,
+          ...[...new Set(items.map(item => item.category).filter(Boolean))].sort()
+        );
         // With a single source repository the name is the same on every row:
         // show it in the title and hide the column instead.
         const repoNames = [...new Set(items.map(item => item.repositoryName))];
